@@ -1033,14 +1033,14 @@ export const videos: Video[] = [
   {
     id: "NLSTLYkIpko",
     title: {
-      ko: "녹다운? 불기둥 각성 부활 매치",
-      en: "Knockdown? The fire-pillar comeback",
-      ja: "ダウン? 火柱の覚醒復活マッチ"
+      ko: "슬립 연습",
+      en: "Slip practice",
+      ja: "スリップ練習"
     },
     note: {
-      ko: "난타전 중 벌어진 한 방",
-      en: "One shot in the middle of an exchange",
-      ja: "打ち合いの中で生まれた一発"
+      ko: "직선 공격을 흘리는 상체 움직임",
+      en: "Slipping straight punches with the upper body",
+      ja: "ストレートをかわす上体の動き"
     },
     thumb: media("yt-knockdown.webp"),
     kind: "Shorts",
