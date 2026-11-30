@@ -177,7 +177,7 @@ const ko: UI = {
     "카드를 누르면 이 자리에서 바로 재생됩니다. 플레이어가 막히는 환경에서는",
   highlightsNoteLink: "YouTube 채널에서 보기 ↗",
   videoKindLabel: "영상",
-  teamTitle: "링과 방송을 함께 만드는 9명",
+  teamTitle: "링과 방송을 함께 만드는 11명",
   teamLead:
     "팀장과 운영·코치진, 그리고 꾸준히 연습에 나오는 팀원. 실력보다 참여와 스포츠맨십을 기준으로 모였습니다.",
   roleChipsAria: "역할",
@@ -312,7 +312,7 @@ const en: UI = {
     "Tap a card and it plays right here. Where players are blocked, watch on the",
   highlightsNoteLink: "YouTube channel ↗",
   videoKindLabel: "Video",
-  teamTitle: "Nine people who make the ring and the broadcast",
+  teamTitle: "Eleven people who make the ring and the broadcast",
   teamLead:
     "A team lead, the operations and coaching staff, and members who keep showing up to practice. Chosen for showing up and sportsmanship before skill.",
   roleChipsAria: "Roles",
@@ -432,7 +432,7 @@ const ja: UI = {
   highlightsNote: "カードを押すとその場で再生されます。プレーヤーが遮断される環境では",
   highlightsNoteLink: "YouTubeチャンネルで見る ↗",
   videoKindLabel: "動画",
-  teamTitle: "リングと配信を一緒につくる9人",
+  teamTitle: "リングと配信を一緒につくる11人",
   teamLead:
     "チームリードと運営・コーチ陣、そしてこつこつ練習に来るメンバー。実力より参加とスポーツマンシップを基準に集まりました。",
   roleChipsAria: "役割",

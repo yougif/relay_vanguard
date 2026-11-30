@@ -245,8 +245,9 @@ export type Member = {
   name: string;
   alias?: string;
   body: Tri;
-  href: string;
-  cta: string;
+  href?: string;
+  cta?: string;
+  discord?: string;
   avatar?: string;
   avatarPosition?: string;
   initials: string;
@@ -427,6 +428,40 @@ export const members: Member[] = [
     streamHref: links.leedoraChzzk,
     streamCta: "치지직",
     badges: ["Player", "Streamer"]
+  },
+  {
+    id: "kuro",
+    role: { ko: "팀원", en: "Member", ja: "メンバー" },
+    name: "Kuro",
+    alias: "kuro_439",
+    body: {
+      ko: "Discord 선수방에서 함께하는 선수. 팀 스파링 영상의 주인공으로 자주 등장하는 링 위의 얼굴이다.",
+      en: "A player from the Discord players' channel, and a face on the ring who often takes the lead in the team's sparring videos.",
+      ja: "Discordの選手部屋で一緒に活動する選手。チームのスパーリング動画でよく主役を務めるリングの顔です。"
+    },
+    cta: "Discord",
+    discord: "kuro_439",
+    avatar: media("avatars/member-kuro.webp"),
+    avatarPosition: "center 30%",
+    initials: "KU",
+    badges: ["Player"]
+  },
+  {
+    id: "saram",
+    role: { ko: "팀원", en: "Member", ja: "メンバー" },
+    name: "사람",
+    alias: "_sa_ram",
+    body: {
+      ko: "Discord 선수방에서 함께하는 선수. 정기 연습과 팀 스파링에 참여하며 링 위에서 함께한다.",
+      en: "A player from the Discord players' channel who joins regular practice and team sparring on the ring.",
+      ja: "Discordの選手部屋で一緒に活動する選手。定期練習とチームのスパーリングに参加し、リングで共にします。"
+    },
+    cta: "Discord",
+    discord: "_sa_ram",
+    avatar: media("avatars/member-saram.webp"),
+    avatarPosition: "center 40%",
+    initials: "SA",
+    badges: ["Player"]
   }
 ];
 

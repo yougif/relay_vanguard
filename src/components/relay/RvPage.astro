@@ -342,7 +342,10 @@ const alternates = locales.map((loc) => ({
                 </ul>
                 <p>{t(member.body)}</p>
                 <div class="rv-member-links">
-                  <a href={member.href} target="_blank" rel="noopener">{member.cta}</a>
+                  {member.href && member.cta ? (
+                    <a href={member.href} target="_blank" rel="noopener">{member.cta}</a>
+                  ) : null}
+                  {member.discord ? <span class="rv-member-discord">Discord {member.discord}</span> : null}
                   {member.streamHref ? (
                     <a href={member.streamHref} target="_blank" rel="noopener">{member.streamCta}</a>
                   ) : null}
@@ -2056,6 +2059,15 @@ const alternates = locales.map((loc) => ({
   .rv-member-links a:hover {
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
+  }
+
+  .rv-member-discord {
+    padding: 0.2rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
   }
 
   .rv-staff-note {
