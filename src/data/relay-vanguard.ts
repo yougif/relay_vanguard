@@ -57,6 +57,8 @@ export const images = {
   gloveTexture: media("glove-texture.webp"),
   uniform: media("team-uniform.webp"),
   practice: media("practice-20260602.webp"),
+  practice1031: media("practice-20261031.webp"),
+  practice1019: media("practice-20261019.webp"),
   character: media("character.webp"),
   wordmark: media("relay-vanguard-wordmark.webp"),
   og: media("og-relay-vanguard.jpg")
@@ -474,6 +476,26 @@ export const fieldShots: GalleryItem[] = [
     span: true
   },
   {
+    id: "field-practice-1031",
+    src: images.practice1031,
+    alt: "10월 31일 연습회를 마치고 무대에 모인 Relay Vanguard 팀원들",
+    title: "10월 마지막 연습회",
+    meta: "2026.10.31",
+    caption:
+      "10월의 마지막 연습일이었던 10월 31일 토요일, 훈련을 마치고 무대에 모인 팀원들. 링에 오른 시간을 한 장으로 남겼습니다.",
+    kind: "field"
+  },
+  {
+    id: "field-practice-1019",
+    src: images.practice1019,
+    alt: "월요일 연습회에서 메가폰을 든 팀원과 함께 모인 Relay Vanguard 팀원들",
+    title: "월요일 연습회",
+    meta: "2026.10.19 (월)",
+    caption:
+      "월요일 연습회에서 모인 팀원들. 11월 5일 공지 전까지는 월·토 21:00에 함께 링에 올랐습니다.",
+    kind: "field"
+  },
+  {
     id: "field-rabbit",
     src: media("yeonmuzi-rabbit.webp"),
     alt: "연무지 토끼폼 아바타와 링 비주얼",
@@ -538,14 +560,42 @@ export type Video = {
   date?: string;
 };
 
-/** 공식 채널(@RelayVanguard)에서 확인한 하이라이트. 썸네일은 로컬에 저장해 둔다. */
+/**
+ * 공식 채널(@RelayVanguard)과 팀원 채널에서 확인한 하이라이트. 썸네일은 로컬에 저장해 둔다.
+ * 첫 항목이 YouTube 패널의 기본 재생 화면이 되므로 훈련 클립을 맨 앞에 둔다.
+ */
 export const videos: Video[] = [
   {
-    id: "zjGTy3mgLFI",
-    title: "복싱 실전 원투",
-    note: "잽 다음에 오는 오른손",
-    thumb: media("yt-one-two.webp"),
-    kind: "영상"
+    id: "4ZHtmbQDv18",
+    title: "짧게 치고 복귀",
+    note: "기본기 훈련 · 치고 바로 가드로",
+    thumb: media("yt-train-recover.webp"),
+    kind: "Shorts",
+    date: "2026.06.02"
+  },
+  {
+    id: "i94nBGJY5sM",
+    title: "안전하게 움직이는 U자 스텝",
+    note: "스텝 기초 · 각을 만드는 발놀림",
+    thumb: media("yt-step-ushape.webp"),
+    kind: "Shorts",
+    date: "2026.03.23"
+  },
+  {
+    id: "CIi_WXxH3A4",
+    title: "카티노르 · 이도라 스파링",
+    note: "카티노르 채널 · 링 위의 실전",
+    thumb: media("yt-katinor-sparring.webp"),
+    kind: "영상",
+    date: "2026.04.11"
+  },
+  {
+    id: "pOpGdTYHBC0",
+    title: "직관 중 터진 DOWN 판정",
+    note: "종료 직전까지 간 명승부",
+    thumb: media("yt-ringsidedown.webp"),
+    kind: "Shorts",
+    date: "2026.11.09"
   },
   {
     id: "3QXPWZkjcqk",
@@ -564,6 +614,13 @@ export const videos: Video[] = [
     date: "2026.11.08"
   },
   {
+    id: "zjGTy3mgLFI",
+    title: "복싱 실전 원투",
+    note: "잽 다음에 오는 오른손",
+    thumb: media("yt-one-two.webp"),
+    kind: "영상"
+  },
+  {
     id: "4AB63pV9-PA",
     title: "Relay Vanguard 첫 연습회",
     note: "팀이 시작된 날의 링",
@@ -573,6 +630,13 @@ export const videos: Video[] = [
 ];
 
 export const notices = [
+  {
+    date: "2026.11.30",
+    title: "공식 페이지 오픈",
+    body:
+      "relay-vanguard.pages.dev로 팀 페이지를 열었습니다. 로스터, 훈련 방식, 하이라이트 클립, 정기 연습 일정을 한곳에서 봅니다. 정기 연습은 매주 토요일 21:00 (KST).",
+    href: "https://relay-vanguard.pages.dev/"
+  },
   {
     date: "2026.11.09",
     title: "훈련 숏츠 3편 공개",
