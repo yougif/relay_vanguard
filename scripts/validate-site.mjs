@@ -6,6 +6,8 @@ const problems = [];
 
 const REQUIRED = [
   "index.html",
+  "en/index.html",
+  "ja/index.html",
   "assets/media/relay-vanguard/relay-vanguard-wordmark.webp",
   "assets/media/relay-vanguard/hero-ring.webp",
   "assets/media/relay-vanguard/emblem.webp",
@@ -27,6 +29,17 @@ if (existsSync(join(dist, "index.html"))) {
   for (const [label, pattern] of expectations) {
     if (!pattern.test(html)) problems.push(`index.html is missing ${label}`);
   }
+}
+
+const localeChecks = [
+  ["en/index.html", /Nine people who make the ring|<html lang="en"/],
+  ["ja/index.html", /リングと配信を一緒につくる9人|<html lang="ja"/]
+];
+for (const [file, pattern] of localeChecks) {
+  if (!existsSync(join(dist, file))) continue;
+  const html = readFileSync(join(dist, file), "utf8");
+  if (!pattern.test(html)) problems.push(`${file} is missing localized copy`);
+  if (html.includes("공식 페이지 오픈")) problems.push(`${file} still carries Korean-only notice copy`);
 }
 
 if (problems.length) {

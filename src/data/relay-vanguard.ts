@@ -1,10 +1,40 @@
 /**
  * Relay Vanguard 페이지 콘텐츠.
  *
- * 이 파일과 `src/pages/relay-vanguard.astro`, `src/components/relay/*`,
+ * 이 파일과 `src/pages/*`, `src/components/relay/*`,
  * `public/assets/media/relay-vanguard/*` 만으로 페이지가 동작하도록 유지한다.
  * (별도 Cloudflare Pages 프로젝트 루트로 옮겨도 그대로 배포 가능해야 한다.)
+ *
+ * 화면에 보이는 문장은 한국어/영어/일본어 세 벌을 함께 보관하고,
+ * 페이지는 현재 언어(locale)에 맞는 값만 골라 쓴다.
  */
+
+export type Locale = "ko" | "en" | "ja";
+
+export type Tri = { ko: string; en: string; ja: string };
+
+export const locales: Locale[] = ["ko", "en", "ja"];
+
+/** 언어별 페이지 경로. 한국어가 기본(`/`)이고 나머지는 하위 경로다. */
+export const localePaths: Record<Locale, string> = {
+  ko: "/",
+  en: "/en/",
+  ja: "/ja/"
+};
+
+export const localeNames: Record<Locale, string> = {
+  ko: "한국어",
+  en: "English",
+  ja: "日本語"
+};
+
+export const localeTags: Record<Locale, string> = {
+  ko: "ko-KR",
+  en: "en",
+  ja: "ja"
+};
+
+export const pickText = (value: Tri, locale: Locale): string => value[locale] ?? value.ko;
 
 const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -16,18 +46,53 @@ export const site = {
   name: "Relay Vanguard",
   korean: "릴레이 뱅가드",
   tagline: "Signal is ON. The Ring is Yours.",
-  slogan: "모든 펀치는 전파를 타고 흐릅니다",
-  motto: "One Ring, Many Voices.",
-  kicker: "VRC Boxing Broadcast Team",
-  description:
-    "Relay Vanguard는 VRChat 복싱(VRC Boxing)을 방송 가능한 오픈 스튜디오처럼 운영하는 한국어 팀입니다. 정기 연습은 1월 초까지 매주 토요일 21:00 Group+ 인스턴스에서 열립니다.",
+  slogan: {
+    ko: "모든 펀치는 전파를 타고 흐릅니다",
+    en: "Every punch travels on the signal",
+    ja: "すべてのパンチは電波に乗って流れる"
+  },
+  motto: {
+    ko: "One Ring, Many Voices.",
+    en: "One Ring, Many Voices.",
+    ja: "One Ring, Many Voices."
+  },
+  kicker: {
+    ko: "VRC Boxing 방송팀",
+    en: "VRC Boxing broadcast team",
+    ja: "VRCボクシング配信チーム"
+  },
+  description: {
+    ko: "Relay Vanguard는 VRChat 복싱(VRC Boxing)을 방송 가능한 오픈 스튜디오처럼 운영하는 한국어 팀입니다. 정기 연습은 1월 초까지 매주 토요일 21:00 Group+ 인스턴스에서 열립니다.",
+    en: "Relay Vanguard is a Korean VRC Boxing team that runs like a broadcast-ready open studio. Regular practice runs every Saturday at 21:00 KST in a Group+ instance until early January.",
+    ja: "Relay Vanguardは、VRChatボクシング(VRC Boxing)を配信可能なオープンスタジオのように運営する韓国語チームです。定期練習は1月初旬まで毎週土曜21:00(KST)、Group+インスタンスで開催します。"
+  },
   groupCode: "RLYVG.8352",
-  scheduleText: "매주 토 21:00 (KST)",
-  scheduleNote: "1월 초까지 토요일 집중 운영",
-  scheduleAfter: "2027년 1월부터 월·토 21:00 병행 예정",
-  officialSince: "2026.05.11 VRC BOXING 공식팀",
+  scheduleText: {
+    ko: "매주 토 21:00 (KST)",
+    en: "Every Sat 21:00 (KST)",
+    ja: "毎週土曜 21:00 (KST)"
+  },
+  scheduleNote: {
+    ko: "1월 초까지 토요일 집중 운영",
+    en: "Saturdays only until early January",
+    ja: "1月初旬までは土曜のみ"
+  },
+  scheduleAfter: {
+    ko: "2027년 1월부터 월·토 21:00 병행 예정",
+    en: "From January 2027: Monday and Saturday at 21:00",
+    ja: "2027年1月からは月・土21:00を並行予定"
+  },
+  officialSince: {
+    ko: "2026.05.11 VRC BOXING 공식팀",
+    en: "Official VRC BOXING team since 2026.05.11",
+    ja: "2026.05.11 VRC BOXING 公式チーム"
+  },
   contact: "Discord yougif · REBINOA",
-  studioLine: "방송 친화형 오픈 스튜디오"
+  studioLine: {
+    ko: "방송 친화형 오픈 스튜디오",
+    en: "A broadcast-friendly open studio",
+    ja: "配信フレンドリーなオープンスタジオ"
+  }
 };
 
 export const links = {
@@ -67,7 +132,7 @@ export const images = {
 /* ---------------------------------------------------------------- 일정 */
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const SESSION_HOUR_KST = 21;
+const SESSION_HOURS = 21;
 const SESSION_MINUTES = 120;
 
 /**
@@ -76,10 +141,26 @@ const SESSION_MINUTES = 120;
  */
 export const scheduleRule = {
   saturdayOnlyUntil: "2027-01-04T00:00:00+09:00",
-  saturdayOnlyLabel: "매주 토 21:00",
-  saturdayOnlyNote: "1월 초까지 토요일 집중 운영",
-  afterLabel: "매주 월·토 21:00",
-  afterNote: "2027년 1월부터 월·토 병행 예정"
+  saturdayOnlyLabel: {
+    ko: "매주 토 21:00",
+    en: "Every Sat 21:00",
+    ja: "毎週土曜 21:00"
+  },
+  saturdayOnlyNote: {
+    ko: "1월 초까지 토요일 집중 운영",
+    en: "Saturdays only until early January",
+    ja: "1月初旬までは土曜のみ"
+  },
+  afterLabel: {
+    ko: "매주 월·토 21:00",
+    en: "Every Mon & Sat 21:00",
+    ja: "毎週月・土 21:00"
+  },
+  afterNote: {
+    ko: "2027년 1월부터 월·토 병행 예정",
+    en: "Monday and Saturday from January 2027",
+    ja: "2027年1月から月・土を並行予定"
+  }
 };
 
 const SATURDAY_ONLY_CUTOVER_MS = Date.parse(scheduleRule.saturdayOnlyUntil);
@@ -94,55 +175,76 @@ export type Session = {
   startIso: string;
   /** 2026-12-05 */
   dateKey: string;
-  /** 12.05 (토) */
+  /** 12월 5일 (토) / Dec 5 (Sat) / 12月5日 (土) */
   label: string;
   weekday: string;
 };
 
-function formatKst(date: Date): Session {
+const WEEKDAYS: Record<Locale, string[]> = {
+  ko: ["일", "월", "화", "수", "목", "금", "토"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  ja: ["日", "月", "火", "水", "木", "金", "土"]
+};
+
+const MONTHS_EN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+];
+
+/** KST 기준 날짜 표기. */
+export function formatSessionLabel(date: Date, locale: Locale): Pick<Session, "dateKey" | "label" | "weekday"> {
   const kst = new Date(date.getTime() + KST_OFFSET_MS);
-  const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+  const weekdayNames = WEEKDAYS[locale] ?? WEEKDAYS.ko;
   const month = String(kst.getUTCMonth() + 1).padStart(2, "0");
   const day = String(kst.getUTCDate()).padStart(2, "0");
+  const wd = weekdayNames[kst.getUTCDay()];
+  const m = kst.getUTCMonth() + 1;
+  const d = kst.getUTCDate();
+  const label =
+    locale === "en" ? `${MONTHS_EN[m - 1]} ${d} (${wd})` : locale === "ja" ? `${m}月${d}日 (${wd})` : `${m}월 ${d}일 (${wd})`;
   return {
-    startIso: date.toISOString(),
     dateKey: `${kst.getUTCFullYear()}-${month}-${day}`,
-    label: `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일 (${weekdays[kst.getUTCDay()]})`,
-    weekday: weekdays[kst.getUTCDay()]
+    label,
+    weekday: wd
   };
 }
 
 /** KST 기준 정기 연습 다음 회차를 계산한다(1월 초까지 토요일, 이후 월·토). */
-export function upcomingSessions(from: Date = new Date(), count = 3): Session[] {
+export function upcomingSessions(locale: Locale, from: Date = new Date(), count = 3): Session[] {
   const sessions: Session[] = [];
   const day = new Date(from.getTime() + KST_OFFSET_MS);
   day.setUTCHours(0, 0, 0, 0);
-  for (let i = -1; i < count + 8 && sessions.length < count + 1; i += 1) {
+  for (let i = -1; i < count + 8 && sessions.length < count; i += 1) {
     const cursor = new Date(day.getTime() + i * 24 * 60 * 60 * 1000);
     const weekday = cursor.getUTCDay();
     if (!isPracticeDay(weekday, cursor.getTime())) continue;
     // KST 21:00 = UTC 12:00 (같은 날짜)
-    const start = new Date(cursor.getTime() + 12 * 60 * 60 * 1000);
+    const start = new Date(cursor.getTime() + (SESSION_HOURS - 9) * 60 * 60 * 1000);
     const end = new Date(start.getTime() + SESSION_MINUTES * 60 * 1000);
-    const session = formatKst(start);
     if (end.getTime() <= from.getTime()) continue;
-    sessions.push(session);
-    if (sessions.length === count) break;
+    sessions.push({ startIso: start.toISOString(), ...formatSessionLabel(start, locale) });
   }
   return sessions;
 }
-
-export const nextSession = upcomingSessions(new Date(), 2)[0];
-export const followingSessions = upcomingSessions(new Date(), 3).slice(1);
 
 /* ---------------------------------------------------------------- 로스터 */
 
 export type Member = {
   id: string;
-  role: string;
+  role: Tri;
   name: string;
   alias?: string;
-  body: string;
+  body: Tri;
   href: string;
   cta: string;
   avatar?: string;
@@ -158,11 +260,14 @@ export type Member = {
 export const members: Member[] = [
   {
     id: "yougif",
-    role: "팀장",
+    role: { ko: "팀장", en: "Team lead", ja: "チームリード" },
     name: "유 기 프",
     alias: "yougif",
-    body:
-      "Relay Vanguard 팀장. 팀 운영 전반, 방송 세팅, 녹화본 관리, Shorts/Reels 검수 흐름을 총괄한다. 훈련 장면이 그대로 콘텐츠로 이어지도록 링과 방송 화면을 함께 설계한다.",
+    body: {
+      ko: "Relay Vanguard 팀장. 팀 운영 전반, 방송 세팅, 녹화본 관리, Shorts/Reels 검수 흐름을 총괄한다. 훈련 장면이 그대로 콘텐츠로 이어지도록 링과 방송 화면을 함께 설계한다.",
+      en: "Team lead of Relay Vanguard. Runs operations, broadcast setup, archive management and the Shorts/Reels review flow, and designs the ring together with the camera so training turns straight into content.",
+      ja: "Relay Vanguardのチームリード。チーム運営全般、配信セッティング、録画の管理、Shorts/Reelsの確認フローを統括する。練習の場面がそのままコンテンツになるよう、リングと配信画面を一緒に設計する。"
+    },
     href: links.yougifVrchat,
     cta: "VRChat",
     avatar: images.avatar,
@@ -179,11 +284,14 @@ export const members: Member[] = [
   },
   {
     id: "katinor",
-    role: "운영·코치",
+    role: { ko: "운영·코치", en: "Ops · coach", ja: "運営・コーチ" },
     name: "Katinor",
     alias: "카티노르",
-    body:
-      "버츄얼 아티스트이자 스트리머. Relay Vanguard 운영팀과 코치진으로 훈련 피드백과 팀 활동을 이끈다. 방송으로 훈련을 보여주는 일에 익숙하다.",
+    body: {
+      ko: "버츄얼 아티스트이자 스트리머. Relay Vanguard 운영팀과 코치진으로 훈련 피드백과 팀 활동을 이끈다. 방송으로 훈련을 보여주는 일에 익숙하다.",
+      en: "Virtual artist and streamer. Leads training feedback and team activity as part of the Relay Vanguard operations and coaching staff, and is used to showing practice on stream.",
+      ja: "バーチャルアーティスト兼ストリーマー。Relay Vanguardの運営・コーチ陣として練習のフィードバックとチーム活動を導く。練習を配信で見せることに慣れている。"
+    },
     href: "https://x.com/KatinorRayner",
     cta: "X",
     avatar: media("member-katinor.webp"),
@@ -195,14 +303,18 @@ export const members: Member[] = [
   },
   {
     id: "sandy",
-    role: "운영팀",
+    role: { ko: "운영팀", en: "Operations", ja: "運営" },
     name: "sandy_it",
     alias: "샌디",
-    body:
-      "네트워크 운영을 업으로 하는 엔지니어. 커뮤니티가 끊기지 않게 디스코드와 서버 흐름을 관리하고, 팀 운영의 뒷단을 단단하게 받친다.",
+    body: {
+      ko: "네트워크 운영을 업으로 하는 엔지니어. 커뮤니티가 끊기지 않게 디스코드와 서버 흐름을 관리하고, 팀 운영의 뒷단을 단단하게 받친다.",
+      en: "An engineer whose day job is network operations. Keeps the community from dropping by running the Discord and server flow, and holds up the back end of team operations.",
+      ja: "ネットワーク運用を本業とするエンジニア。コミュニティが途切れないようDiscordとサーバーの流れを管理し、チーム運営の土台を支える。"
+    },
     href: "https://x.com/sandy_it05",
     cta: "X",
-    avatar: media("sandy-network.svg"),
+    avatar: media("member-sandy.webp"),
+    avatarPosition: "center 35%",
     initials: "SD",
     streamHref: "https://snrd.net",
     streamCta: "SNRD",
@@ -211,11 +323,14 @@ export const members: Member[] = [
   },
   {
     id: "rebinoa",
-    role: "운영팀",
+    role: { ko: "운영팀", en: "Operations", ja: "運営" },
     name: "レビノア",
     alias: "레비노아",
-    body:
-      "Relay Vanguard 운영팀. 신규 참가 문의와 팀 연락 창구를 맡고, 팀 활동과 훈련 흐름이 끊기지 않게 챙긴다.",
+    body: {
+      ko: "Relay Vanguard 운영팀. 신규 참가 문의와 팀 연락 창구를 맡고, 팀 활동과 훈련 흐름이 끊기지 않게 챙긴다.",
+      en: "Relay Vanguard operations. Handles new-joiner questions and the team's contact window, keeping team activity and practice flow on track.",
+      ja: "Relay Vanguardの運営。新規参加の問い合わせとチームの連絡窓口を担当し、チーム活動と練習の流れが途切れないよう支える。"
+    },
     href: links.rebinoaVrchat,
     cta: "VRChat",
     avatar: media("member-rebinoa.webp"),
@@ -226,14 +341,18 @@ export const members: Member[] = [
   },
   {
     id: "rapiya",
-    role: "운영·코치",
+    role: { ko: "운영·코치", en: "Ops · coach", ja: "運営・コーチ" },
     name: "Rapiya",
     alias: "라피야",
-    body:
-      "VRC Main과 Boxing을 중심으로 활동하는 스트리머. 스파링 감각과 훈련 방향을 함께 잡고, 실전에서 통하는 움직임을 만든다.",
+    body: {
+      ko: "VRC Main과 Boxing을 중심으로 활동하는 스트리머. 스파링 감각과 훈련 방향을 함께 잡고, 실전에서 통하는 움직임을 만든다.",
+      en: "A streamer working mainly in VRC Main and Boxing. Sets the sparring feel and training direction together, building movement that works in a real match.",
+      ja: "VRC MainとBoxingを中心に活動するストリーマー。スパーリングの感覚と練習の方向性を一緒に定め、実戦で通じる動きをつくる。"
+    },
     href: "https://x.com/Rape_ya",
     cta: "X",
-    avatar: "https://unavatar.io/x/Rape_ya?fallback=false",
+    avatar: media("member-rapiya.webp"),
+    avatarPosition: "center 30%",
     initials: "RA",
     streamHref: links.rapiyaChzzk,
     streamCta: "치지직",
@@ -241,11 +360,14 @@ export const members: Member[] = [
   },
   {
     id: "yeonmuzi",
-    role: "팀원",
+    role: { ko: "팀원", en: "Member", ja: "メンバー" },
     name: "yeonmuzi_연무지",
     alias: "연무지",
-    body:
-      "팀 비주얼 리드. 포스터와 팀 이미지의 방향을 잡고, 처음 오는 사람이 부담 없이 들어올 수 있는 연습 분위기와 코칭 흐름을 만든다.",
+    body: {
+      ko: "팀 비주얼 리드. 포스터와 팀 이미지의 방향을 잡고, 처음 오는 사람이 부담 없이 들어올 수 있는 연습 분위기와 코칭 흐름을 만든다.",
+      en: "Visual lead on the team. Sets the direction of posters and team imagery, and shapes a practice mood and coaching flow that lets a first-timer walk in without pressure.",
+      ja: "チームのビジュアルリード。ポスターとチームイメージの方向性を決め、初めて来る人が気負わず入れる練習の雰囲気とコーチングの流れをつくる。"
+    },
     href: links.relayX,
     cta: "팀 X",
     avatar: media("member-yeonmuzi.webp"),
@@ -255,11 +377,14 @@ export const members: Member[] = [
   },
   {
     id: "binyang",
-    role: "팀원",
+    role: { ko: "팀원", en: "Member", ja: "メンバー" },
     name: "☞★빈남입니다☆☜",
     alias: "빈냥",
-    body:
-      "훈련과 팀 활동에 꾸준히 함께하는 멤버. 링 위에서의 기록을 개인 채널로도 이어가며 팀 분위기를 밝게 만든다.",
+    body: {
+      ko: "훈련과 팀 활동에 꾸준히 함께하는 멤버. 링 위에서의 기록을 개인 채널로도 이어가며 팀 분위기를 밝게 만든다.",
+      en: "A member who shows up to practice and team activity consistently. Carries ring records onto their own channel and keeps the team mood bright.",
+      ja: "練習とチーム活動にこつこつ参加するメンバー。リングでの記録を個人チャンネルでも続け、チームの雰囲気を明るくする。"
+    },
     href: "https://x.com/vrcBinMaen",
     cta: "X",
     avatar: media("member-binyang.webp"),
@@ -269,27 +394,35 @@ export const members: Member[] = [
   },
   {
     id: "siro",
-    role: "팀원",
+    role: { ko: "팀원", en: "Member", ja: "メンバー" },
     name: "시로",
     alias: "aosorasiho",
-    body:
-      "훈련과 팀 활동에 함께하는 멤버. 팀 공지와 활동 흐름은 Relay Vanguard X와 개인 X에서 이어서 확인할 수 있다.",
+    body: {
+      ko: "훈련과 팀 활동에 함께하는 멤버. 팀 공지와 활동 흐름은 Relay Vanguard X와 개인 X에서 이어서 확인할 수 있다.",
+      en: "A member training and taking part in team activity. Team notices and activity continue on Relay Vanguard X and personal X.",
+      ja: "練習とチーム活動に参加するメンバー。チームの告知と活動の流れはRelay VanguardのXと個人のXで続けて確認できる。"
+    },
     href: "https://x.com/aosorasiho",
     cta: "X",
-    avatar: "https://unavatar.io/x/aosorasiho?fallback=false",
+    avatar: media("member-siro.webp"),
+    avatarPosition: "center 30%",
     initials: "SR",
     badges: ["Player"]
   },
   {
     id: "leedora",
-    role: "팀원",
+    role: { ko: "팀원", en: "Member", ja: "メンバー" },
     name: "LEEDORA",
     alias: "이도라",
-    body:
-      "마작·테이블탑 방송을 하는 스트리머. 복싱이 처음인 사람에게도 편하게 말을 거는 진행자로, 팀 방송의 온도를 맞춘다.",
+    body: {
+      ko: "마작·테이블탑 방송을 하는 스트리머. 복싱이 처음인 사람에게도 편하게 말을 거는 진행자로, 팀 방송의 온도를 맞춘다.",
+      en: "A streamer who broadcasts mahjong and tabletop. The host who talks easily to people new to boxing, setting the temperature of the team's broadcast.",
+      ja: "麻雀・テーブルトップ配信を行うストリーマー。ボクシングが初めての人にも気軽に声をかける進行役として、チーム配信の温度を整える。"
+    },
     href: "https://x.com/IngMajag",
     cta: "X",
-    avatar: "https://unavatar.io/x/IngMajag?fallback=false",
+    avatar: media("member-leedora.webp"),
+    avatarPosition: "center 28%",
     initials: "LD",
     streamHref: links.leedoraChzzk,
     streamCta: "치지직",
@@ -300,7 +433,7 @@ export const members: Member[] = [
 /* ---------------------------------------------------------------- 언어 안내 */
 
 export type LanguageGuide = {
-  id: "ko" | "en" | "ja";
+  id: Locale;
   label: string;
   name: string;
   title: string;
@@ -360,50 +493,143 @@ export const languageGuides: LanguageGuide[] = [
 
 /* ---------------------------------------------------------------- 훈련 · 안내 */
 
-export const vrcBoxingPoints = [
-  "잽과 스트레이트의 차이, 카운터 타이밍, 바디 블로우까지 기본기에서 실전 기술로 이어서 다룹니다.",
-  "공격 후 즉시 가드로 돌아오는 리커버리와 링을 넓게 쓰는 U자 스텝을 기초 훈련의 핵심으로 삼습니다.",
-  "샌드백 치기, 거리 조절, 상대 움직임 읽기처럼 링 위에서 바로 쓰이는 감각을 함께 익힙니다."
+export const vrcBoxingPoints: Tri[] = [
+  {
+    ko: "잽과 스트레이트의 차이, 카운터 타이밍, 바디 블로우까지 기본기에서 실전 기술로 이어서 다룹니다.",
+    en: "From the difference between a jab and a straight, to counter timing and body blows — basics lead into live technique.",
+    ja: "ジャブとストレートの違い、カウンターのタイミング、ボディブローまで、基本から実戦技術へとつなげて扱います。"
+  },
+  {
+    ko: "공격 후 즉시 가드로 돌아오는 리커버리와 링을 넓게 쓰는 U자 스텝을 기초 훈련의 핵심으로 삼습니다.",
+    en: "Recovery that returns straight to guard after a punch, and U-shaped steps that use the whole ring, are the core of our basics.",
+    ja: "攻撃後すぐガードに戻るリカバリーと、リングを広く使うU字ステップを基礎練習の核としています。"
+  },
+  {
+    ko: "샌드백 치기, 거리 조절, 상대 움직임 읽기처럼 링 위에서 바로 쓰이는 감각을 함께 익힙니다.",
+    en: "We build the senses that work on the ring right away: hitting the sandbag, managing distance, reading the opponent's movement.",
+    ja: "サンドバッグ打ち、距離の調整、相手の動きを読むことなど、リングでそのまま使える感覚を一緒に身につけます。"
+  }
 ];
 
-export const operatingLoop: [string, string, string][] = [
-  ["01", "공지", "X(@relay_vanguard)로 정기 연습 일정과 그날의 훈련 테마를 알립니다."],
-  ["02", "입장", "VRChat Group+ 인스턴스에 들어와 방송 동의와 훈련 수칙을 확인합니다."],
-  ["03", "기초", "잽, 스트레이트, 리커버리, U자 스텝을 반복해서 몸에 붙입니다."],
-  ["04", "응용", "샌드백, 거리 조절, 카운터 타이밍을 피드백과 함께 맞춰 봅니다."],
-  ["05", "기록", "훈련 하이라이트를 Shorts와 X 아카이브로 남겨 다음 연습의 기준으로 삼습니다."]
+export const operatingLoop: { step: string; name: Tri; body: Tri }[] = [
+  {
+    step: "01",
+    name: { ko: "공지", en: "Notice", ja: "告知" },
+    body: {
+      ko: "X(@relay_vanguard)로 정기 연습 일정과 그날의 훈련 테마를 알립니다.",
+      en: "We post the practice schedule and that day's training theme on X (@relay_vanguard).",
+      ja: "X(@relay_vanguard)で定期練習の日程とその日の練習テーマを告知します。"
+    }
+  },
+  {
+    step: "02",
+    name: { ko: "입장", en: "Join", ja: "入場" },
+    body: {
+      ko: "VRChat Group+ 인스턴스에 들어와 방송 동의와 훈련 수칙을 확인합니다.",
+      en: "You join the VRChat Group+ instance and check the broadcast consent and training rules.",
+      ja: "VRChatのGroup+インスタンスに入り、配信の同意と練習ルールを確認します。"
+    }
+  },
+  {
+    step: "03",
+    name: { ko: "기초", en: "Basics", ja: "基礎" },
+    body: {
+      ko: "잽, 스트레이트, 리커버리, U자 스텝을 반복해서 몸에 붙입니다.",
+      en: "Jab, straight, recovery and the U-step are repeated until they stick in the body.",
+      ja: "ジャブ、ストレート、リカバリー、U字ステップを繰り返して体に覚えさせます。"
+    }
+  },
+  {
+    step: "04",
+    name: { ko: "응용", en: "Apply", ja: "応用" },
+    body: {
+      ko: "샌드백, 거리 조절, 카운터 타이밍을 피드백과 함께 맞춰 봅니다.",
+      en: "Sandbag work, distance control and counter timing are tuned with feedback.",
+      ja: "サンドバッグ、距離の調整、カウンターのタイミングをフィードバックとともに合わせていきます。"
+    }
+  },
+  {
+    step: "05",
+    name: { ko: "기록", en: "Record", ja: "記録" },
+    body: {
+      ko: "훈련 하이라이트를 Shorts와 X 아카이브로 남겨 다음 연습의 기준으로 삼습니다.",
+      en: "Training highlights are kept as Shorts and an X archive and become the reference for the next practice.",
+      ja: "練習のハイライトをShortsとXのアーカイブに残し、次の練習の基準にします。"
+    }
+  }
 ];
 
-export const rules = [
-  "그룹 규칙은 한국어 소통과 연습회 참석입니다. 그룹 전용 인스턴스에서 만납니다.",
-  "인스턴스는 상시 방송·녹화·클립 송출이 허용되는 방송 친화형 오픈 스튜디오입니다.",
-  "정식 팀원은 실력보다 꾸준함, 소통, 스포츠맨십을 우선으로 선발합니다.",
-  "스트리머가 아니거나 다른 팀 소속이어도, 방송 송출에 동의하면 정기 연습에 참여할 수 있습니다.",
-  "과도한 친목보다 운동과 실력 향상에 집중합니다. 모두가 소외되지 않는 분위기를 지킵니다.",
-  "참가자는 방송·녹화·클립 공개에 동의한 것으로 봅니다.",
-  "방송·녹화 중인 연습회에 들어올 때는 팀장에게 직접 말해 주세요. 그 자리에서 안내합니다.",
-  "월드 소개가 필요하면 미리 요청해 주세요. 연습 전후로 짧게 안내합니다."
+export const rules: Tri[] = [
+  {
+    ko: "그룹 규칙은 한국어 소통과 연습회 참석입니다. 그룹 전용 인스턴스에서 만납니다.",
+    en: "The group rules are Korean-language communication and attending practice. We meet in the group-only instance.",
+    ja: "グループのルールは韓国語でのやり取りと練習会への参加です。グループ専用インスタンスで集まります。"
+  },
+  {
+    ko: "인스턴스는 상시 방송·녹화·클립 송출이 허용되는 방송 친화형 오픈 스튜디오입니다.",
+    en: "The instance is a broadcast-friendly open studio where streaming, recording and clipping are always allowed.",
+    ja: "インスタンスは常時配信・録画・クリップ公開が許される配信フレンドリーなオープンスタジオです。"
+  },
+  {
+    ko: "정식 팀원은 실력보다 꾸준함, 소통, 스포츠맨십을 우선으로 선발합니다.",
+    en: "Official members are chosen for consistency, communication and sportsmanship before skill.",
+    ja: "正式メンバーは実力よりも継続、コミュニケーション、スポーツマンシップを優先して選びます。"
+  },
+  {
+    ko: "스트리머가 아니거나 다른 팀 소속이어도, 방송 송출에 동의하면 정기 연습에 참여할 수 있습니다.",
+    en: "You do not have to be a streamer or be unaffiliated: agree to being broadcast and you can join regular practice.",
+    ja: "ストリーマーでなくても、他のチーム所属でも、配信への同意があれば定期練習に参加できます。"
+  },
+  {
+    ko: "과도한 친목보다 운동과 실력 향상에 집중합니다. 모두가 소외되지 않는 분위기를 지킵니다.",
+    en: "We focus on training and improvement over socializing, and keep everyone from being left out.",
+    ja: "過度な親睦よりも運動と上達に集中します。誰も取り残されない雰囲気を守ります。"
+  },
+  {
+    ko: "참가자는 방송·녹화·클립 공개에 동의한 것으로 봅니다.",
+    en: "Joining means you agree to being streamed, recorded and clipped.",
+    ja: "参加者は配信・録画・クリップ公開に同意したものとみなします。"
+  },
+  {
+    ko: "방송·녹화 중인 연습회에 들어올 때는 팀장에게 직접 말해 주세요. 그 자리에서 안내합니다.",
+    en: "When you enter a practice that is being streamed or recorded, tell the team lead directly and we will guide you on the spot.",
+    ja: "配信・録画中の練習会に入るときは、チームリードに直接伝えてください。その場で案内します。"
+  },
+  {
+    ko: "월드 소개가 필요하면 미리 요청해 주세요. 연습 전후로 짧게 안내합니다.",
+    en: "Ask in advance if you need a world tour; we walk you through it briefly before or after practice.",
+    ja: "ワールドの紹介が必要なら事前に依頼してください。練習の前後に短く案内します。"
+  }
 ];
 
 /** 11월 2일 Discord 공지 원문에서 정리한 운영 방식. */
-export const coachingNotes = [
+export const coachingNotes: { kicker: string; title: Tri; body: Tri }[] = [
   {
     kicker: "1:1 Coaching",
-    title: "링 위에서 한 사람씩",
-    body:
-      "단체 강의가 필요한 날에는 함께 하지만, 대부분은 링 위에서 1:1로 실력에 맞춰 코칭합니다. 무엇을 왜 그렇게 하는지까지 짚고 넘어갑니다."
+    title: { ko: "링 위에서 한 사람씩", en: "One at a time on the ring", ja: "リングで一人ずつ" },
+    body: {
+      ko: "단체 강의가 필요한 날에는 함께 하지만, 대부분은 링 위에서 1:1로 실력에 맞춰 코칭합니다. 무엇을 왜 그렇게 하는지까지 짚고 넘어갑니다.",
+      en: "Some days call for a group session, but most coaching happens 1:1 on the ring, matched to your level, down to what you are doing and why.",
+      ja: "団体のレクチャーが必要な日は一緒にやりますが、ほとんどはリングの上で1:1、実力に合わせてコーチングします。何をなぜそうするのかまで確認します。"
+    }
   },
   {
     kicker: "Newcomer",
-    title: "처음이면 더 자세히",
-    body:
-      "원투·훅·어퍼의 원리, 스텝과 자세가 왜 그렇게 되는지까지 설명합니다. 링 위에서 \"뉴비\"라고 한 번만 말해 주세요."
+    title: { ko: "처음이면 더 자세히", en: "More detail if it is your first time", ja: "初めてならもっと詳しく" },
+    body: {
+      ko: "원투·훅·어퍼의 원리, 스텝과 자세가 왜 그렇게 되는지까지 설명합니다. 링 위에서 \"뉴비\"라고 한 번만 말해 주세요.",
+      en: "We explain the principle of the one-two, hook and uppercut, and why the steps and posture work that way. Just say \"newbie\" once on the ring.",
+      ja: "ワンツー・フック・アッパーの原理、ステップと姿勢がなぜそうなるのかまで説明します。リングの上で「ニュービー」と一度言ってください。"
+    }
   },
   {
     kicker: "Open Studio",
-    title: "누구나 주는 피드백",
-    body:
-      "팀 소속과 상관없이 각자의 시선으로 편하게 피드백을 주고받습니다. 배우는 사람도 가르치는 사람도 같은 링 위에 있습니다."
+    title: { ko: "누구나 주는 피드백", en: "Feedback from anyone", ja: "誰でもくれるフィードバック" },
+    body: {
+      ko: "팀 소속과 상관없이 각자의 시선으로 편하게 피드백을 주고받습니다. 배우는 사람도 가르치는 사람도 같은 링 위에 있습니다.",
+      en: "Team member or not, everyone swaps feedback from their own point of view. The learner and the teacher stand on the same ring.",
+      ja: "チーム所属に関係なく、それぞれの視点で気軽にフィードバックを交わします。学ぶ人も教える人も同じリングの上にいます。"
+    }
   }
 ];
 
@@ -412,11 +638,11 @@ export const coachingNotes = [
 export type GalleryItem = {
   id: string;
   src: string;
-  alt: string;
-  title: string;
-  meta: string;
-  caption: string;
-  kind: "poster" | "field" | "gear";
+  alt: Tri;
+  title: Tri;
+  meta: Tri;
+  caption: Tri;
+  kind: "poster" | "field" | "gear" | "clip";
   span?: boolean;
 };
 
@@ -424,41 +650,70 @@ export const posters: GalleryItem[] = [
   {
     id: "poster-1112",
     src: media("poster-2026-11-07-notice.webp"),
-    alt: "Relay Vanguard 2026년 11월 7일 팀원 모집 공지 포스터",
-    title: "팀원 모집 공지",
-    meta: "2026.11.07",
-    caption:
-      "정기 연습 시간과 방송 노출 동의, 문의 경로를 한 장에 담은 11월 공지 포스터. 2026-11-05 공지로 연습 일정은 1월 초까지 토요일 21시로 바뀌었습니다.",
+    alt: {
+      ko: "Relay Vanguard 2026년 11월 7일 팀원 모집 공지 포스터",
+      en: "Relay Vanguard member recruitment notice poster for 7 November 2026",
+      ja: "Relay Vanguard 2026年11月7日のメンバー募集告知ポスター"
+    },
+    title: { ko: "팀원 모집 공지", en: "Recruitment notice", ja: "メンバー募集告知" },
+    meta: { ko: "2026.11.07", en: "2026.11.07", ja: "2026.11.07" },
+    caption: {
+      ko: "정기 연습 시간과 방송 노출 동의, 문의 경로를 한 장에 담은 11월 공지 포스터. 2026-11-05 공지로 연습 일정은 1월 초까지 토요일 21시로 바뀌었습니다.",
+      en: "The November notice poster collecting practice times, consent to being on stream and where to ask, in one sheet. The 2026-11-05 notice moved practice to Saturdays at 21:00 until early January.",
+      ja: "定期練習の時間、配信への映り込みの同意、問い合わせ先を1枚にまとめた11月の告知ポスター。2026-11-05の告知で、練習は1月初旬まで土曜21時になりました。"
+    },
     kind: "poster",
     span: true
   },
   {
     id: "poster-1031",
     src: media("poster-2026-10-31.webp"),
-    alt: "Relay Vanguard 10월 31일에서 11월 2일 자유 방송 안내 포스터",
-    title: "우리 그룹은 자유 방송",
-    meta: "2026.10.31 – 11.02",
-    caption:
-      "그룹 인스턴스에서 자유롭게 방송할 수 있다는 점을 앞세운 버전. 연습·문의 시간이 카드로 나뉘어 있다.",
+    alt: {
+      ko: "Relay Vanguard 10월 31일에서 11월 2일 자유 방송 안내 포스터",
+      en: "Relay Vanguard free-broadcast poster for 31 October to 2 November",
+      ja: "Relay Vanguard 10月31日から11月2日の自由配信案内ポスター"
+    },
+    title: { ko: "우리 그룹은 자유 방송", en: "Our group streams freely", ja: "このグループは自由に配信" },
+    meta: { ko: "2026.10.31 – 11.02", en: "2026.10.31 – 11.02", ja: "2026.10.31 – 11.02" },
+    caption: {
+      ko: "그룹 인스턴스에서 자유롭게 방송할 수 있다는 점을 앞세운 버전. 연습·문의 시간이 카드로 나뉘어 있다.",
+      en: "A version that leads with streaming freely in the group instance, with practice and inquiry times split into cards.",
+      ja: "グループインスタンスで自由に配信できることを前面に出した版。練習と問い合わせの時間がカードで分かれている。"
+    },
     kind: "poster"
   },
   {
     id: "poster-1017",
     src: media("poster-2026-10-17.webp"),
-    alt: "Relay Vanguard 10월 17일에서 24일 팀원 모집 포스터",
-    title: "첫 리뉴얼 포스터",
-    meta: "2026.10.17 – 10.24",
-    caption:
-      "팀 컬러를 무광 블랙과 레드 네온으로 정리하고, 모집 문구를 한눈에 보이게 바꾼 첫 버전.",
+    alt: {
+      ko: "Relay Vanguard 10월 17일에서 24일 팀원 모집 포스터",
+      en: "Relay Vanguard member recruitment poster for 17 to 24 October",
+      ja: "Relay Vanguard 10月17日から24日のメンバー募集ポスター"
+    },
+    title: { ko: "첫 리뉴얼 포스터", en: "First renewal poster", ja: "最初のリニューアルポスター" },
+    meta: { ko: "2026.10.17 – 10.24", en: "2026.10.17 – 10.24", ja: "2026.10.17 – 10.24" },
+    caption: {
+      ko: "팀 컬러를 무광 블랙과 레드 네온으로 정리하고, 모집 문구를 한눈에 보이게 바꾼 첫 버전.",
+      en: "The first version that set the team colours to matte black and red neon and made the recruiting line readable at a glance.",
+      ja: "チームカラーをマットブラックとレッドネオンに整理し、募集の文言を一目で読めるようにした最初の版。"
+    },
     kind: "poster"
   },
   {
     id: "poster-a4",
     src: media("poster-a4.webp"),
-    alt: "Relay Vanguard A4 비율 대표 포스터",
-    title: "대표 A4 포스터",
-    meta: "A4 · 864 × 1232",
-    caption: "팀 소개와 참가 동선을 인쇄용 비율로 정리한 대표 포스터.",
+    alt: {
+      ko: "Relay Vanguard A4 비율 대표 포스터",
+      en: "Relay Vanguard main poster in A4 ratio",
+      ja: "Relay Vanguard A4比率の代表ポスター"
+    },
+    title: { ko: "대표 A4 포스터", en: "Main A4 poster", ja: "代表A4ポスター" },
+    meta: { ko: "A4 · 864 × 1232", en: "A4 · 864 × 1232", ja: "A4 · 864 × 1232" },
+    caption: {
+      ko: "팀 소개와 참가 동선을 인쇄용 비율로 정리한 대표 포스터.",
+      en: "The main poster laying out the team introduction and how to join at print ratio.",
+      ja: "チーム紹介と参加の流れを印刷用の比率でまとめた代表ポスター。"
+    },
     kind: "poster"
   }
 ];
@@ -467,51 +722,143 @@ export const fieldShots: GalleryItem[] = [
   {
     id: "field-practice",
     src: images.practice,
-    alt: "Relay Vanguard 연습회 단체 사진",
-    title: "연습회 단체",
-    meta: "2026.06.02",
-    caption:
-      "링 위에 모인 팀원들. 훈련이 끝나면 이렇게 한 장씩 남겨 팀의 시간을 쌓는다.",
+    alt: {
+      ko: "Relay Vanguard 연습회 단체 사진",
+      en: "Relay Vanguard practice group photo",
+      ja: "Relay Vanguard 練習会の集合写真"
+    },
+    title: { ko: "연습회 단체", en: "Practice group", ja: "練習会の集合" },
+    meta: { ko: "2026.06.02", en: "2026.06.02", ja: "2026.06.02" },
+    caption: {
+      ko: "링 위에 모인 팀원들. 훈련이 끝나면 이렇게 한 장씩 남겨 팀의 시간을 쌓는다.",
+      en: "Members gathered on the ring. After practice they take one shot like this to stack up the team's time.",
+      ja: "リングに集まったメンバー。練習が終わるとこうして1枚ずつ残し、チームの時間を積み重ねる。"
+    },
     kind: "field",
     span: true
   },
   {
     id: "field-practice-1031",
     src: images.practice1031,
-    alt: "10월 31일 연습회를 마치고 무대에 모인 Relay Vanguard 팀원들",
-    title: "10월 마지막 연습회",
-    meta: "2026.10.31",
-    caption:
-      "10월의 마지막 연습일이었던 10월 31일 토요일, 훈련을 마치고 무대에 모인 팀원들. 링에 오른 시간을 한 장으로 남겼습니다.",
+    alt: {
+      ko: "10월 31일 연습회를 마치고 무대에 모인 Relay Vanguard 팀원들",
+      en: "Relay Vanguard members gathered on stage after the 31 October practice",
+      ja: "10月31日の練習会を終えてステージに集まったRelay Vanguardのメンバー"
+    },
+    title: { ko: "10월 마지막 연습회", en: "Last practice of October", ja: "10月最後の練習会" },
+    meta: { ko: "2026.10.31", en: "2026.10.31", ja: "2026.10.31" },
+    caption: {
+      ko: "10월의 마지막 연습일이었던 10월 31일 토요일, 훈련을 마치고 무대에 모인 팀원들. 링에 오른 시간을 한 장으로 남겼습니다.",
+      en: "Saturday 31 October, the last practice day of the month: members gathered on stage once training was done, keeping the time spent on the ring in one shot.",
+      ja: "10月最後の練習日だった10月31日（土）、練習を終えてステージに集まったメンバー。リングに上がった時間を1枚に残しました。"
+    },
     kind: "field"
   },
   {
     id: "field-practice-1019",
     src: images.practice1019,
-    alt: "월요일 연습회에서 메가폰을 든 팀원과 함께 모인 Relay Vanguard 팀원들",
-    title: "월요일 연습회",
-    meta: "2026.10.19 (월)",
-    caption:
-      "월요일 연습회에서 모인 팀원들. 11월 5일 공지 전까지는 월·토 21:00에 함께 링에 올랐습니다.",
+    alt: {
+      ko: "월요일 연습회에서 메가폰을 든 팀원과 함께 모인 Relay Vanguard 팀원들",
+      en: "Relay Vanguard members together with a member holding a megaphone at the Monday practice",
+      ja: "月曜の練習会でメガホンを持ったメンバーと一緒に集まったRelay Vanguardのメンバー"
+    },
+    title: { ko: "월요일 연습회", en: "Monday practice", ja: "月曜の練習会" },
+    meta: { ko: "2026.10.19 (월)", en: "2026.10.19 (Mon)", ja: "2026.10.19 (月)" },
+    caption: {
+      ko: "월요일 연습회에서 모인 팀원들. 11월 5일 공지 전까지는 월·토 21:00에 함께 링에 올랐습니다.",
+      en: "Members gathered at a Monday practice. Until the 5 November notice, the team stepped on the ring on Monday and Saturday at 21:00.",
+      ja: "月曜の練習会で集まったメンバー。11月5日の告知までは月・土21:00に一緒にリングへ上がっていました。"
+    },
     kind: "field"
   },
   {
     id: "field-rabbit",
     src: media("yeonmuzi-rabbit.webp"),
-    alt: "연무지 토끼폼 아바타와 링 비주얼",
-    title: "토끼폼 비주얼",
-    meta: "2026.05.23",
-    caption: "연무지의 토끼폼. 팀 비주얼과 방송 장면에 같이 남기는 캐릭터.",
+    alt: {
+      ko: "연무지 토끼폼 아바타와 링 비주얼",
+      en: "Yeonmuzi's rabbit-form avatar and the ring visual",
+      ja: "ヨンムジのうさぎフォームアバターとリングのビジュアル"
+    },
+    title: { ko: "토끼폼 비주얼", en: "Rabbit-form visual", ja: "うさぎフォームのビジュアル" },
+    meta: { ko: "2026.05.23", en: "2026.05.23", ja: "2026.05.23" },
+    caption: {
+      ko: "연무지의 토끼폼. 팀 비주얼과 방송 장면에 같이 남기는 캐릭터.",
+      en: "Yeonmuzi's rabbit form, a character kept alongside the team visual and broadcast scenes.",
+      ja: "ヨンムジのうさぎフォーム。チームビジュアルと配信画面に一緒に残すキャラクター。"
+    },
     kind: "field"
   },
   {
     id: "field-katinor",
     src: media("member-katinor.webp"),
-    alt: "Katinor 아바타가 링에 서 있는 장면",
-    title: "링 위의 카티노르",
-    meta: "2026.05.18",
-    caption: "코치진으로 훈련 피드백을 맡는 카티노르. 방송 화면에도 자주 등장한다.",
+    alt: {
+      ko: "Katinor 아바타가 링에 서 있는 장면",
+      en: "Katinor's avatar standing on the ring",
+      ja: "リングに立つKatinorのアバター"
+    },
+    title: { ko: "링 위의 카티노르", en: "Katinor on the ring", ja: "リングの上のカティノール" },
+    meta: { ko: "2026.05.18", en: "2026.05.18", ja: "2026.05.18" },
+    caption: {
+      ko: "코치진으로 훈련 피드백을 맡는 카티노르. 방송 화면에도 자주 등장한다.",
+      en: "Katinor leads training feedback as part of the coaching staff and appears often on the broadcast.",
+      ja: "コーチ陣として練習のフィードバックを担うカティノール。配信画面にもよく登場する。"
+    },
     kind: "field"
+  }
+];
+
+/** 카티노르님이 Discord #사진및영상에 올린 움짤. GIF 그대로 재생한다. */
+export const motionShots: GalleryItem[] = [
+  {
+    id: "clip-0609-1",
+    src: media("boxing-20260609-s-1.gif"),
+    alt: {
+      ko: "2026년 6월 9일 링 위 스파링 장면 움짤",
+      en: "Animated clip of a sparring scene on the ring, 9 June 2026",
+      ja: "2026年6月9日のリング上のスパーリング場面のGIF"
+    },
+    title: { ko: "6월 9일 스파링 ①", en: "Sparring, Jun 9 ①", ja: "6月9日のスパーリング①" },
+    meta: { ko: "2026.06.09 · GIF", en: "2026.06.09 · GIF", ja: "2026.06.09 · GIF" },
+    caption: {
+      ko: "카티노르님이 Discord #사진및영상에 올린 6월 9일 스파링 장면. 짧게 잘라 둔 움짤이라 링 위 흐름이 그대로 보입니다.",
+      en: "A sparring scene from 9 June that Katinor posted in Discord #photos-and-videos. A short loop, so the flow on the ring shows as it is.",
+      ja: "カティノールがDiscord #写真と動画 に投稿した6月9日のスパーリング場面。短く切り取ったGIFなので、リング上の流れがそのまま見えます。"
+    },
+    kind: "clip"
+  },
+  {
+    id: "clip-0609-2",
+    src: media("boxing-20260609-s-2.gif"),
+    alt: {
+      ko: "2026년 6월 9일 링 위 스파링 장면 움짤 (두 번째)",
+      en: "Second animated clip of a sparring scene on the ring, 9 June 2026",
+      ja: "2026年6月9日のリング上のスパーリング場面のGIF（2本目）"
+    },
+    title: { ko: "6월 9일 스파링 ②", en: "Sparring, Jun 9 ②", ja: "6月9日のスパーリング②" },
+    meta: { ko: "2026.06.09 · GIF", en: "2026.06.09 · GIF", ja: "2026.06.09 · GIF" },
+    caption: {
+      ko: "같은 날 이어진 스파링의 다른 장면. 연습회에서 오간 공방을 짧게 담았습니다.",
+      en: "Another moment from the same day's sparring, a short capture of the exchanges at practice.",
+      ja: "同じ日のスパーリングの別の場面。練習会で交わされた攻防を短く収めています。"
+    },
+    kind: "clip"
+  },
+  {
+    id: "clip-0526",
+    src: media("katinor-20260526-1.gif"),
+    alt: {
+      ko: "2026년 5월 26일 링 위 장면 움짤",
+      en: "Animated clip of a ring scene, 26 May 2026",
+      ja: "2026年5月26日のリング上の場面のGIF"
+    },
+    title: { ko: "5월 26일 링 위", en: "On the ring, May 26", ja: "5月26日のリング" },
+    meta: { ko: "2026.05.26 · GIF", en: "2026.05.26 · GIF", ja: "2026.05.26 · GIF" },
+    caption: {
+      ko: "5월 26일 연습회의 한 장면. 훈련이 끝난 뒤에도 링 위에서 이어진 공방을 그대로 남겼습니다.",
+      en: "A moment from the 26 May practice, keeping the exchanges that continued on the ring after training.",
+      ja: "5月26日の練習会の一場面。練習が終わったあともリングの上で続いた攻防をそのまま残しました。"
+    },
+    kind: "clip"
   }
 ];
 
@@ -519,42 +866,65 @@ export const gearShots: GalleryItem[] = [
   {
     id: "gear-glove",
     src: images.glove,
-    alt: "ON AIR 밴드가 달린 Relay Vanguard 복싱 글러브",
-    title: "ON AIR 글러브",
-    meta: "3D · 인게임 적용",
-    caption:
-      "무광 블랙과 화이트 두 가지로 만든 팀 글러브. 손목의 ON AIR 밴드와 방패 로고가 방송 화면의 표식이 된다.",
+    alt: {
+      ko: "ON AIR 밴드가 달린 Relay Vanguard 복싱 글러브",
+      en: "Relay Vanguard boxing gloves with the ON AIR band",
+      ja: "ON AIRバンド付きのRelay Vanguardボクシンググローブ"
+    },
+    title: { ko: "ON AIR 글러브", en: "ON AIR glove", ja: "ON AIRグローブ" },
+    meta: { ko: "3D · 인게임 적용", en: "3D · in-game", ja: "3D・ゲーム内適用" },
+    caption: {
+      ko: "무광 블랙과 화이트 두 가지로 만든 팀 글러브. 손목의 ON AIR 밴드와 방패 로고가 방송 화면의 표식이 된다.",
+      en: "Team gloves made in matte black and white. The ON AIR band at the wrist and the shield logo mark the broadcast.",
+      ja: "マットブラックとホワイトの2色で作ったチームグローブ。手首のON AIRバンドとシールドロゴが配信画面の目印になる。"
+    },
     kind: "gear",
     span: true
   },
   {
     id: "gear-texture",
     src: images.gloveTexture,
-    alt: "Relay Vanguard 글러브 텍스처 맵",
-    title: "글러브 텍스처",
-    meta: "2048 × 2048",
-    caption: "방패 엠블럼과 파동 문양, 붉은 발광을 1:1 텍스처로 정리한 원본 맵.",
+    alt: {
+      ko: "Relay Vanguard 글러브 텍스처 맵",
+      en: "Relay Vanguard glove texture map",
+      ja: "Relay Vanguardグローブのテクスチャマップ"
+    },
+    title: { ko: "글러브 텍스처", en: "Glove texture", ja: "グローブテクスチャ" },
+    meta: { ko: "2048 × 2048", en: "2048 × 2048", ja: "2048 × 2048" },
+    caption: {
+      ko: "방패 엠블럼과 파동 문양, 붉은 발광을 1:1 텍스처로 정리한 원본 맵.",
+      en: "The original 1:1 map laying out the shield emblem, the wave pattern and the red glow.",
+      ja: "シールドエンブレム、波の文様、赤い発光を1:1でまとめた元のテクスチャマップ。"
+    },
     kind: "gear"
   },
   {
     id: "gear-uniform",
     src: images.uniform,
-    alt: "Relay Vanguard 팀 유니폼을 입은 아바타",
-    title: "팀 유니폼",
-    meta: "2026 · 적용 테스트",
-    caption: "가슴의 팀 로고와 반바지의 LIVE 라벨까지 맞춘 팀 유니폼 적용 컷.",
+    alt: {
+      ko: "Relay Vanguard 팀 유니폼을 입은 아바타",
+      en: "An avatar wearing the Relay Vanguard team uniform",
+      ja: "Relay Vanguardのチームユニフォームを着たアバター"
+    },
+    title: { ko: "팀 유니폼", en: "Team uniform", ja: "チームユニフォーム" },
+    meta: { ko: "2026 · 적용 테스트", en: "2026 · fitting test", ja: "2026・適用テスト" },
+    caption: {
+      ko: "가슴의 팀 로고와 반바지의 LIVE 라벨까지 맞춘 팀 유니폼 적용 컷.",
+      en: "A uniform cut with the team logo on the chest and a LIVE label on the shorts.",
+      ja: "胸のチームロゴとショーツのLIVEラベルまで合わせたユニフォームの着用カット。"
+    },
     kind: "gear"
   }
 ];
 
-export const gallery: GalleryItem[] = [...posters, ...fieldShots, ...gearShots];
+export const gallery: GalleryItem[] = [...posters, ...fieldShots, ...motionShots, ...gearShots];
 
 /* ---------------------------------------------------------------- 영상 · 소식 */
 
 export type Video = {
   id: string;
-  title: string;
-  note: string;
+  title: Tri;
+  note: Tri;
   thumb: string;
   kind: "Shorts" | "영상";
   date?: string;
@@ -567,98 +937,153 @@ export type Video = {
 export const videos: Video[] = [
   {
     id: "4ZHtmbQDv18",
-    title: "짧게 치고 복귀",
-    note: "기본기 훈련 · 치고 바로 가드로",
+    title: { ko: "짧게 치고 복귀", en: "Short punch, back to guard", ja: "打ってすぐ戻る" },
+    note: {
+      ko: "기본기 훈련 · 치고 바로 가드로",
+      en: "Fundamentals · punch and reset",
+      ja: "基本練習・打ったらすぐガードへ"
+    },
     thumb: media("yt-train-recover.webp"),
     kind: "Shorts",
     date: "2026.06.02"
   },
   {
     id: "i94nBGJY5sM",
-    title: "안전하게 움직이는 U자 스텝",
-    note: "스텝 기초 · 각을 만드는 발놀림",
+    title: { ko: "안전하게 움직이는 U자 스텝", en: "Safe U-step footwork", ja: "安全に動くU字ステップ" },
+    note: {
+      ko: "스텝 기초 · 각을 만드는 발놀림",
+      en: "Footwork basics · angle-making steps",
+      ja: "ステップ基礎・角度をつくる足運び"
+    },
     thumb: media("yt-step-ushape.webp"),
     kind: "Shorts",
     date: "2026.03.23"
   },
   {
     id: "CIi_WXxH3A4",
-    title: "카티노르 · 이도라 스파링",
-    note: "카티노르 채널 · 링 위의 실전",
+    title: { ko: "카티노르 · 이도라 스파링", en: "Katinor · LeeDora sparring", ja: "カティノール・イドラのスパーリング" },
+    note: {
+      ko: "카티노르 채널 · 링 위의 실전",
+      en: "Katinor's channel · live on the ring",
+      ja: "カティノールのチャンネル・リングでの実戦"
+    },
     thumb: media("yt-katinor-sparring.webp"),
     kind: "영상",
     date: "2026.04.11"
   },
   {
     id: "pOpGdTYHBC0",
-    title: "직관 중 터진 DOWN 판정",
-    note: "종료 직전까지 간 명승부",
+    title: { ko: "직관 중 터진 DOWN 판정", en: "A ringside DOWN decision", ja: "リングサイドで決まったDOWN判定" },
+    note: {
+      ko: "종료 직전까지 간 명승부",
+      en: "A thriller down to the final bell",
+      ja: "終了間際までもつれた名勝負"
+    },
     thumb: media("yt-ringsidedown.webp"),
     kind: "Shorts",
     date: "2026.11.09"
   },
   {
     id: "3QXPWZkjcqk",
-    title: "카호님과의 첫 스파링",
-    note: "정면 난타전 · DOWN 명승부",
+    title: { ko: "카호님과의 첫 스파링", en: "First sparring with Kaho", ja: "カホさんとの初スパーリング" },
+    note: {
+      ko: "정면 난타전 · DOWN 명승부",
+      en: "Head-on exchange · a DOWN thriller",
+      ja: "正面の打ち合い・DOWNの名勝負"
+    },
     thumb: media("yt-first-sparring.webp"),
     kind: "Shorts",
     date: "2026.11.09"
   },
   {
     id: "NLSTLYkIpko",
-    title: "녹다운? 불기둥 각성 부활 매치",
-    note: "난타전 중 벌어진 한 방",
+    title: {
+      ko: "녹다운? 불기둥 각성 부활 매치",
+      en: "Knockdown? The fire-pillar comeback",
+      ja: "ダウン? 火柱の覚醒復活マッチ"
+    },
+    note: {
+      ko: "난타전 중 벌어진 한 방",
+      en: "One shot in the middle of an exchange",
+      ja: "打ち合いの中で生まれた一発"
+    },
     thumb: media("yt-knockdown.webp"),
     kind: "Shorts",
     date: "2026.11.08"
   },
   {
     id: "zjGTy3mgLFI",
-    title: "복싱 실전 원투",
-    note: "잽 다음에 오는 오른손",
+    title: { ko: "복싱 실전 원투", en: "One-two in live boxing", ja: "実戦のワンツー" },
+    note: {
+      ko: "잽 다음에 오는 오른손",
+      en: "The right hand after the jab",
+      ja: "ジャブのあとに来る右"
+    },
     thumb: media("yt-one-two.webp"),
     kind: "영상"
   },
   {
     id: "4AB63pV9-PA",
-    title: "Relay Vanguard 첫 연습회",
-    note: "팀이 시작된 날의 링",
+    title: { ko: "Relay Vanguard 첫 연습회", en: "Relay Vanguard's first practice", ja: "Relay Vanguard 初練習会" },
+    note: {
+      ko: "팀이 시작된 날의 링",
+      en: "The ring on the day the team began",
+      ja: "チームが始まった日のリング"
+    },
     thumb: media("yt-first-practice.webp"),
     kind: "영상"
   }
 ];
 
-export const notices = [
+export const notices: { date: Tri; title: Tri; body: Tri; href: string }[] = [
   {
-    date: "2026.11.30",
-    title: "공식 페이지 오픈",
-    body:
-      "relay-vanguard.pages.dev로 팀 페이지를 열었습니다. 로스터, 훈련 방식, 하이라이트 클립, 정기 연습 일정을 한곳에서 봅니다. 정기 연습은 매주 토요일 21:00 (KST).",
+    date: { ko: "2026.11.30", en: "2026.11.30", ja: "2026.11.30" },
+    title: { ko: "공식 페이지 오픈", en: "Official page open", ja: "公式ページ公開" },
+    body: {
+      ko: "relay-vanguard.pages.dev로 팀 페이지를 열었습니다. 로스터, 훈련 방식, 하이라이트 클립, 정기 연습 일정을 한곳에서 봅니다. 정기 연습은 매주 토요일 21:00 (KST).",
+      en: "The team page is open at relay-vanguard.pages.dev, gathering the roster, how we train, highlight clips and the practice schedule. Regular practice is every Saturday at 21:00 KST.",
+      ja: "relay-vanguard.pages.dev でチームページを公開しました。ロスター、練習方法、ハイライトクリップ、定期練習の予定を一か所で見られます。定期練習は毎週土曜21:00（KST）。"
+    },
     href: "https://relay-vanguard.pages.dev/"
   },
   {
-    date: "2026.11.09",
-    title: "훈련 숏츠 3편 공개",
-    body: "링 중앙 카운터, 코너 몰이, 불기둥 각성 장면을 Shorts로 올렸습니다. 훈련이 클립이 되는 과정을 그대로 봅니다.",
+    date: { ko: "2026.11.09", en: "2026.11.09", ja: "2026.11.09" },
+    title: { ko: "훈련 숏츠 3편 공개", en: "Three training shorts", ja: "練習ショート3本を公開" },
+    body: {
+      ko: "링 중앙 카운터, 코너 몰이, 불기둥 각성 장면을 Shorts로 올렸습니다. 훈련이 클립이 되는 과정을 그대로 봅니다.",
+      en: "Ring-centre counters, corner pressure and the fire-pillar awakening went up as Shorts, showing training turn into clips as it happens.",
+      ja: "リング中央のカウンター、コーナー追い込み、火柱の覚醒場面をShortsに上げました。練習がクリップになる過程をそのまま見られます。"
+    },
     href: links.relayYoutube
   },
   {
-    date: "2026.11.07",
-    title: "신규 팀원 모집",
-    body: "방송·YouTube 클립 대환영. 방송 노출 동의는 필수입니다.",
+    date: { ko: "2026.11.07", en: "2026.11.07", ja: "2026.11.07" },
+    title: { ko: "신규 팀원 모집", en: "Recruiting new members", ja: "新メンバー募集" },
+    body: {
+      ko: "방송·YouTube 클립 대환영. 방송 노출 동의는 필수입니다.",
+      en: "Broadcast and YouTube clips very welcome. Consent to being on stream is required.",
+      ja: "配信・YouTubeクリップ大歓迎。配信への映り込みの同意は必須です。"
+    },
     href: "https://x.com/relay_vanguard/status/2037382268763992209"
   },
   {
-    date: "2026.11.05",
-    title: "연습회 일정 변경",
-    body: "1월 초까지 정기 연습을 토요일 21:00로 집중 운영합니다. 이후 월·토 병행으로 돌아갑니다.",
+    date: { ko: "2026.11.05", en: "2026.11.05", ja: "2026.11.05" },
+    title: { ko: "연습회 일정 변경", en: "Practice schedule change", ja: "練習会スケジュール変更" },
+    body: {
+      ko: "1월 초까지 정기 연습을 토요일 21:00로 집중 운영합니다. 이후 월·토 병행으로 돌아갑니다.",
+      en: "Regular practice focuses on Saturday 21:00 until early January, then returns to Monday and Saturday.",
+      ja: "1月初旬まで定期練習を土曜21:00に集中して運営します。その後は月・土の並行に戻ります。"
+    },
     href: links.relayX
   },
   {
-    date: "상시",
-    title: "방송 친화형 오픈 스튜디오",
-    body: "그룹 전용 인스턴스는 상시 방송·녹화·클립 송출이 허용되는 공간입니다.",
+    date: { ko: "상시", en: "Ongoing", ja: "常時" },
+    title: { ko: "방송 친화형 오픈 스튜디오", en: "A broadcast-friendly open studio", ja: "配信フレンドリーなオープンスタジオ" },
+    body: {
+      ko: "그룹 전용 인스턴스는 상시 방송·녹화·클립 송출이 허용되는 공간입니다.",
+      en: "The group-only instance is a space where streaming, recording and clipping are always allowed.",
+      ja: "グループ専用インスタンスは、常時配信・録画・クリップ公開が許される空間です。"
+    },
     href: links.group
   }
 ];
@@ -666,7 +1091,7 @@ export const notices = [
 /** 로스터 카드로 만들지 않는 스태프 — X 공지에서 확인된 이름만 적는다. */
 export type StaffMember = {
   name: string;
-  role: string;
+  role: Tri;
   links?: { label: string; href: string }[];
   discord?: string;
 };
@@ -674,53 +1099,59 @@ export type StaffMember = {
 export const staffNote: StaffMember[] = [
   {
     name: "잇링",
-    role: "엔지니어",
+    role: { ko: "엔지니어", en: "Engineer", ja: "エンジニア" },
     links: [{ label: "@itring11", href: "https://x.com/itring11" }],
     discord: "itling"
   }
 ];
 
-export const promoChannels = [
+export const promoChannels: {
+  label: string;
+  value: string;
+  note: Tri;
+  href: string;
+  action: Tri;
+}[] = [
   {
     label: "VRChat 그룹",
     value: `${site.groupCode}`,
-    note: "Group+ 정기 연습 입장",
+    note: { ko: "Group+ 정기 연습 입장", en: "Enter the Group+ practice", ja: "Group+定期練習に入場" },
     href: links.group,
-    action: "참가"
+    action: { ko: "참가", en: "Join", ja: "参加" }
   },
   {
     label: "vrc.group",
     value: "vrc.group/RLYVG.8352",
-    note: "짧은 주소로 바로 공유",
+    note: { ko: "짧은 주소로 바로 공유", en: "Share with the short link", ja: "短いアドレスですぐ共有" },
     href: links.groupShort,
-    action: "열기"
+    action: { ko: "열기", en: "Open", ja: "開く" }
   },
   {
     label: "X",
     value: "@relay_vanguard",
-    note: "공지와 활동 기록",
+    note: { ko: "공지와 활동 기록", en: "Notices and activity", ja: "告知と活動の記録" },
     href: links.relayX,
-    action: "팔로우"
+    action: { ko: "팔로우", en: "Follow", ja: "フォロー" }
   },
   {
     label: "YouTube",
     value: "@RelayVanguard",
-    note: "훈련 영상과 Shorts",
+    note: { ko: "훈련 영상과 Shorts", en: "Training videos and Shorts", ja: "練習映像とShorts" },
     href: links.relayYoutube,
-    action: "보기"
+    action: { ko: "보기", en: "Watch", ja: "見る" }
   },
   {
     label: "Instagram",
     value: "@vrc_yougif",
-    note: "Reels와 팀 비주얼",
+    note: { ko: "Reels와 팀 비주얼", en: "Reels and team visuals", ja: "Reelsとチームビジュアル" },
     href: links.instagram,
-    action: "보기"
+    action: { ko: "보기", en: "Watch", ja: "見る" }
   },
   {
     label: "Discord",
     value: "yougif",
-    note: "가입 문의와 최종 승인",
+    note: { ko: "가입 문의와 최종 승인", en: "Membership and approval", ja: "参加の相談と最終承認" },
     href: links.discord,
-    action: "문의"
+    action: { ko: "문의", en: "Ask", ja: "相談" }
   }
 ];

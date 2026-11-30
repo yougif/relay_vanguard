@@ -1,23 +1,34 @@
 ---
-const { base = "/", group, groupShort, code } = Astro.props as {
+import {
+  localePaths,
+  localeTags,
+  locales,
+  type Locale
+} from "../../data/relay-vanguard";
+import { ui } from "../../data/ui";
+
+const { base = "/", group, groupShort, code, locale = "ko" } = Astro.props as {
   base: string;
   group: string;
   groupShort: string;
   code: string;
+  locale: Locale;
 };
 
+const c = ui[locale];
 const navItems: [string, string, string][] = [
-  ["#news", "01", "소식"],
-  ["#team", "02", "팀"],
-  ["#world", "03", "VRC Boxing"],
-  ["#training", "04", "훈련"],
-  ["#gallery", "05", "갤러리"],
-  ["#join", "06", "참가"]
+  ["#news", ...c.navLabels[0]],
+  ["#team", ...c.navLabels[1]],
+  ["#world", ...c.navLabels[2]],
+  ["#training", ...c.navLabels[3]],
+  ["#gallery", ...c.navLabels[4]],
+  ["#join", ...c.navLabels[5]]
 ];
+const homeHref = localePaths[locale];
 ---
 <header class="rv-nav" data-nav>
   <div class="rv-nav-inner">
-    <a class="rv-brand" href="#top" aria-label="Relay Vanguard 처음으로">
+    <a class="rv-brand" href={`${homeHref}#top`} aria-label={c.brandHome}>
       <img class="rv-brand-mark" src={`${base}assets/media/relay-vanguard/emblem.webp`} alt="" width="351" height="351" />
       <span class="rv-brand-text">
         <strong>RELAY VANGUARD</strong>
@@ -25,7 +36,7 @@ const navItems: [string, string, string][] = [
       </span>
     </a>
 
-    <nav class="rv-nav-links" aria-label="Relay Vanguard 페이지 섹션">
+    <nav class="rv-nav-links" aria-label={c.navSectionsAria}>
       {navItems.map(([href, num, label]) => (
         <a href={href} data-nav-link>
           <span aria-hidden="true">{num}</span>
@@ -35,14 +46,27 @@ const navItems: [string, string, string][] = [
     </nav>
 
     <div class="rv-nav-actions">
-      <a class="rv-btn rv-btn--sm rv-btn--primary" href={group} target="_blank" rel="noopener">VRChat 그룹</a>
+      <div class="rv-nav-lang" role="group" aria-label={c.languageAria}>
+        {locales.map((loc) => (
+          <a
+            href={localePaths[loc]}
+            hreflang={localeTags[loc]}
+            lang={localeTags[loc]}
+            class={loc === locale ? "is-active" : undefined}
+            aria-current={loc === locale ? "page" : undefined}
+          >
+            {loc.toUpperCase()}
+          </a>
+        ))}
+      </div>
+      <a class="rv-btn rv-btn--sm rv-btn--primary rv-nav-group" href={group} target="_blank" rel="noopener">{c.groupCta}</a>
       <button
         class="rv-nav-toggle"
         type="button"
         data-nav-toggle
         aria-expanded="false"
         aria-controls="rv-nav-sheet"
-        aria-label="메뉴 열기"
+        aria-label={c.menuOpen}
       >
         <span></span>
       </button>
@@ -50,7 +74,7 @@ const navItems: [string, string, string][] = [
   </div>
 
   <div class="rv-nav-sheet" id="rv-nav-sheet" data-nav-sheet hidden>
-    <nav aria-label="모바일 메뉴">
+    <nav aria-label={c.mobileMenuAria}>
       {navItems.map(([href, num, label]) => (
         <a href={href} data-nav-link>
           <span aria-hidden="true">{num}</span>
@@ -59,8 +83,71 @@ const navItems: [string, string, string][] = [
       ))}
     </nav>
     <div class="rv-nav-sheet-cta">
-      <a class="rv-btn rv-btn--primary" href={group} target="_blank" rel="noopener">VRChat 그룹 참가</a>
+      <a class="rv-btn rv-btn--primary" href={group} target="_blank" rel="noopener">{c.groupJoinCta}</a>
       <a class="rv-btn" href={groupShort} target="_blank" rel="noopener">{code}</a>
+    </div>
+    <div class="rv-nav-sheet-lang" role="group" aria-label={c.languageAria}>
+      {locales.map((loc) => (
+        <a
+          href={localePaths[loc]}
+          hreflang={localeTags[loc]}
+          lang={localeTags[loc]}
+          class={loc === locale ? "is-active" : undefined}
+          aria-current={loc === locale ? "page" : undefined}
+        >
+          {loc.toUpperCase()}
+        </a>
+      ))}
     </div>
   </div>
 </header>
+
+<style>
+  .rv-nav-lang,
+  .rv-nav-sheet-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.18rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.6);
+  }
+
+  .rv-nav-lang a,
+  .rv-nav-sheet-lang a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1rem;
+    padding: 0.28rem 0.45rem;
+    border-radius: 999px;
+    font-family: var(--rv-display, sans-serif);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.62);
+    text-decoration: none;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  .rv-nav-lang a:hover,
+  .rv-nav-sheet-lang a:hover {
+    color: #fff;
+  }
+
+  .rv-nav-lang a.is-active,
+  .rv-nav-sheet-lang a.is-active {
+    color: #0a0c12;
+    background: #f3f5f9;
+  }
+
+  .rv-nav-sheet-lang {
+    margin: 0.9rem 1.1rem 1.4rem;
+  }
+
+  @media (max-width: 900px) {
+    .rv-nav-group {
+      display: none;
+    }
+  }
+</style>

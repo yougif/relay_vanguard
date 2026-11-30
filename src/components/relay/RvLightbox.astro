@@ -1,12 +1,17 @@
 ---
+import type { Locale } from "../../data/relay-vanguard";
+import { ui } from "../../data/ui";
+
+const { locale = "ko" } = Astro.props as { locale: Locale };
+const c = ui[locale];
 ---
 <div class="rv-lb" id="rv-lightbox" data-lightbox-root hidden>
   <div class="rv-lb-backdrop" data-lb-close aria-hidden="true"></div>
   <div class="rv-lb-panel" role="dialog" aria-modal="true" aria-labelledby="rv-lb-title">
-    <button class="rv-lb-close" type="button" data-lb-close aria-label="갤러리 닫기 (ESC)">
+    <button class="rv-lb-close" type="button" data-lb-close aria-label={c.lbClose}>
       <span aria-hidden="true">✕</span>
     </button>
-    <button class="rv-lb-arrow rv-lb-arrow--prev" type="button" data-lb-prev aria-label="이전 이미지">
+    <button class="rv-lb-arrow rv-lb-arrow--prev" type="button" data-lb-prev aria-label={c.lbPrev}>
       <span aria-hidden="true">‹</span>
     </button>
     <figure class="rv-lb-figure">
@@ -22,7 +27,7 @@
         <p data-lb-text></p>
       </figcaption>
     </figure>
-    <button class="rv-lb-arrow rv-lb-arrow--next" type="button" data-lb-next aria-label="다음 이미지">
+    <button class="rv-lb-arrow rv-lb-arrow--next" type="button" data-lb-next aria-label={c.lbNext}>
       <span aria-hidden="true">›</span>
     </button>
   </div>
