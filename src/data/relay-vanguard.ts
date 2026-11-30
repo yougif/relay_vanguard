@@ -361,7 +361,7 @@ export const members: Member[] = [
   },
   {
     id: "yeonmuzi",
-    role: { ko: "팀원", en: "Member", ja: "メンバー" },
+    role: { ko: "운영팀", en: "Operations", ja: "運営" },
     name: "yeonmuzi_연무지",
     alias: "연무지",
     body: {
@@ -374,11 +374,11 @@ export const members: Member[] = [
     avatar: media("member-yeonmuzi.webp"),
     avatarPosition: "center 30%",
     initials: "YM",
-    badges: ["Visual", "Coach"]
+    badges: ["Visual", "Operation", "Coach"]
   },
   {
     id: "binyang",
-    role: { ko: "팀원", en: "Member", ja: "メンバー" },
+    role: { ko: "운영·코치", en: "Ops · coach", ja: "運営・コーチ" },
     name: "☞★빈남입니다☆☜",
     alias: "빈냥",
     body: {
@@ -391,7 +391,7 @@ export const members: Member[] = [
     avatar: media("member-binyang.webp"),
     avatarPosition: "center 24%",
     initials: "BN",
-    badges: ["Player"]
+    badges: ["Player", "Operation", "Coach"]
   },
   {
     id: "siro",
