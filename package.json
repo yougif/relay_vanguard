@@ -1,0 +1,23 @@
+{
+  "name": "relay-vanguard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "preview": "astro preview --host 127.0.0.1",
+    "validate": "node scripts/validate-site.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler pages deploy dist --project-name relay-vanguard"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "astro": "^5.9.3",
+    "typescript": "^5.8.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260531.1",
+    "wrangler": "^4.95.0"
+  }
+}
