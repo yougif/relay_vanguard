@@ -3432,12 +3432,12 @@ const alternates = locales.map((loc) => ({
 
     /* ---------------------------------------------------------- schedule */
     type Session = { start: Date; end: Date; label: string };
+    const weekdayNames = strings.weekdays ?? ["일", "월", "화", "수", "목", "금", "토"];
 
     function upcoming(now: Date): Session {
       const KST = 9 * 60 * 60 * 1000;
       const day = new Date(now.getTime() + KST);
       day.setUTCHours(0, 0, 0, 0);
-      const weekdayNames = strings.weekdays ?? ["일", "월", "화", "수", "목", "금", "토"];
       // 2026-11-05 공지: 1월 초까지 토요일만, 이후 월·토 병행
       const saturdayOnlyCutover = Date.parse("2027-01-04T00:00:00+09:00");
       for (let i = 0; i < 28; i += 1) {
