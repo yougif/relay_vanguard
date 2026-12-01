@@ -119,7 +119,7 @@ export const images = {
   banner: media("brand-banner.webp"),
   avatar: media("yougif-avatar.webp"),
   glove: media("glove-onair.webp"),
-  gloveTexture: media("glove-texture.webp"),
+  gloveIngame: media("glove-ingame.webp"),
   uniform: media("team-uniform.webp"),
   practice: media("practice-20260602.webp"),
   practice1031: media("practice-20261031.webp"),
@@ -917,19 +917,19 @@ export const gearShots: GalleryItem[] = [
     span: true
   },
   {
-    id: "gear-texture",
-    src: images.gloveTexture,
+    id: "gear-ingame",
+    src: images.gloveIngame,
     alt: {
-      ko: "Relay Vanguard 글러브 텍스처 맵",
-      en: "Relay Vanguard glove texture map",
-      ja: "Relay Vanguardグローブのテクスチャマップ"
+      ko: "VRChat 인게임에서 팀 글러브를 낀 아바타",
+      en: "An avatar wearing the team gloves in VRChat",
+      ja: "VRChat内でチームグローブを着用したアバター"
     },
-    title: { ko: "글러브 텍스처", en: "Glove texture", ja: "グローブテクスチャ" },
-    meta: { ko: "2048 × 2048", en: "2048 × 2048", ja: "2048 × 2048" },
+    title: { ko: "인게임 착용샷", en: "In-game wearing shot", ja: "インゲーム着用ショット" },
+    meta: { ko: "2026.05.15 · VRChat", en: "2026.05.15 · VRChat", ja: "2026.05.15 · VRChat" },
     caption: {
-      ko: "방패 엠블럼과 파동 문양, 붉은 발광을 1:1 텍스처로 정리한 원본 맵.",
-      en: "The original 1:1 map laying out the shield emblem, the wave pattern and the red glow.",
-      ja: "シールドエンブレム、波の文様、赤い発光を1:1でまとめた元のテクスチャマップ。"
+      ko: "2026년 5월 15일 VRChat에서 직접 착용해 찍은 컷. 흰 왼손에는 방패 로고와 ON AIR 밴드, 검은 오른손에는 RELAY VANGUARD 각인이 올라가 있습니다.",
+      en: "A wearing shot taken in VRChat on 15 May 2026: the shield mark and the ON AIR band on the white left glove, the RELAY VANGUARD lettering on the black right glove.",
+      ja: "2026年5月15日にVRChat内で実際に着用して撮ったカット。白い左グローブにはシールドロゴとON AIRバンド、黒い右グローブにはRELAY VANGUARDの刻印が入っています。"
     },
     kind: "gear"
   },

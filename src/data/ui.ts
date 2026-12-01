@@ -55,6 +55,12 @@ export type UI = {
   /** 팀 */
   teamTitle: string;
   teamLead: string;
+  nameMeaningLabel: string;
+  nameMeaningLead: string;
+  nameVanguardTerm: string;
+  nameVanguardBody: string;
+  nameRelayTerm: string;
+  nameRelayBody: string;
   roleChipsAria: string;
   staffLabel: string;
   /** VRC Boxing */
@@ -146,7 +152,7 @@ const ko: UI = {
   groupJoinCta: "VRChat 그룹 참가",
   heroKickerLang: "KOR",
   heroLead:
-    "VRChat 복싱을 방송 가능한 오픈 스튜디오처럼 운영하는 한국어 팀. 링 위의 훈련이 그대로 클립이 되고, 그 클립이 다시 다음 연습의 기준이 됩니다.",
+    "VRChat 복싱을 방송 가능한 오픈 스튜디오처럼 운영하는 한국어 팀. 링 위의 훈련이 그대로 클립이 되고, 그 클립이 다시 다음 연습의 기준이 됩니다. 이름에는 먼저 나서 도전하는 마음과, 그 경험을 다음으로 넘기는 마음을 함께 담았습니다.",
   heroSecondaryCta: "정기 연습·공지 보기",
   nextPractice: "다음 연습",
   heroBarPractice: "Regular Practice",
@@ -180,6 +186,15 @@ const ko: UI = {
   teamTitle: "링과 방송을 함께 만드는 11명",
   teamLead:
     "팀장과 운영·코치진, 그리고 꾸준히 연습에 나오는 팀원. 실력보다 참여와 스포츠맨십을 기준으로 모였습니다.",
+  nameMeaningLabel: "이름의 뜻",
+  nameMeaningLead:
+    "불가능하거나 어려운 것에 도전하고, 실패하더라도 그 노력을 다음 세대로 이어 전파하는 선봉대.",
+  nameVanguardTerm: "선봉대",
+  nameVanguardBody:
+    "불가능하거나 어려운 것에도 두려워하지 않고, 새로운 시도의 선봉에 서서 도전합니다.",
+  nameRelayTerm: "릴레이",
+  nameRelayBody:
+    "챔피언이 되지 못하고 실패하더라도, 우리가 쌓은 노력과 경험을 후대에 이어서 전파합니다.",
   roleChipsAria: "역할",
   staffLabel: "Staff",
   worldTitle: "우리가 하는 운동",
@@ -208,7 +223,7 @@ const ko: UI = {
   clipLabel: "Clip & Motion",
   clipNote: "카티노르님이 Discord에 올린 움짤",
   gearLabel: "Gear & Artwork",
-  gearNote: "글러브, 텍스처, 유니폼",
+  gearNote: "글러브, 인게임 착용샷, 유니폼",
   tileAriaSuffix: "크게 보기",
   joinTitle: "링 위에서 기다립니다",
   joinLead:
@@ -281,7 +296,7 @@ const en: UI = {
   groupJoinCta: "Join the VRChat group",
   heroKickerLang: "ENG",
   heroLead:
-    "A Korean team running VRChat boxing like a broadcast-ready open studio. Training on the ring becomes a clip, and the clip becomes the standard for the next practice.",
+    "A Korean team running VRChat boxing like a broadcast-ready open studio. Training on the ring becomes a clip, and the clip becomes the standard for the next practice. The name carries both the will to step up first and the will to pass what we learn on.",
   heroSecondaryCta: "See practice and notices",
   nextPractice: "Next practice",
   heroBarPractice: "Regular Practice",
@@ -315,6 +330,15 @@ const en: UI = {
   teamTitle: "Eleven people who make the ring and the broadcast",
   teamLead:
     "A team lead, the operations and coaching staff, and members who keep showing up to practice. Chosen for showing up and sportsmanship before skill.",
+  nameMeaningLabel: "What the name means",
+  nameMeaningLead:
+    "A vanguard that takes on what seems impossible or hard, and a relay that passes that effort on to the next generation even when we fall short.",
+  nameVanguardTerm: "",
+  nameVanguardBody:
+    "Standing at the front of a new attempt, unafraid of what is impossible or hard.",
+  nameRelayTerm: "",
+  nameRelayBody:
+    "Whether or not we become champions, the effort and experience we build are passed on to those who come after.",
   roleChipsAria: "Roles",
   staffLabel: "Staff",
   worldTitle: "The sport we do",
@@ -343,7 +367,7 @@ const en: UI = {
   clipLabel: "Clip & Motion",
   clipNote: "Loops Katinor posted on Discord",
   gearLabel: "Gear & Artwork",
-  gearNote: "Gloves, texture, uniform",
+  gearNote: "Gloves, in-game wearing shots, uniform",
   tileAriaSuffix: "open larger",
   joinTitle: "We are waiting on the ring",
   joinLead:
@@ -403,7 +427,7 @@ const ja: UI = {
   groupJoinCta: "VRChatグループに参加",
   heroKickerLang: "JPN",
   heroLead:
-    "VRChatボクシングを配信可能なオープンスタジオのように運営する韓国語チーム。リングでの練習がそのままクリップになり、そのクリップが次の練習の基準になります。",
+    "VRChatボクシングを配信可能なオープンスタジオのように運営する韓国語チーム。リングでの練習がそのままクリップになり、そのクリップが次の練習の基準になります。名前には、先頭に立って挑む思いと、その経験を次へ渡す思いを込めています。",
   heroSecondaryCta: "定期練習・告知を見る",
   nextPractice: "次の練習",
   heroBarPractice: "Regular Practice",
@@ -435,6 +459,14 @@ const ja: UI = {
   teamTitle: "リングと配信を一緒につくる11人",
   teamLead:
     "チームリードと運営・コーチ陣、そしてこつこつ練習に来るメンバー。実力より参加とスポーツマンシップを基準に集まりました。",
+  nameMeaningLabel: "名前の意味",
+  nameMeaningLead:
+    "不可能や困難にも挑み、失敗してもその努力を次代へ受け継ぎ伝える先鋒隊。",
+  nameVanguardTerm: "先鋒隊",
+  nameVanguardBody: "不可能や困難なことにも恐れず、新しい試みの先頭に立って挑戦します。",
+  nameRelayTerm: "リレー",
+  nameRelayBody:
+    "チャンピオンになれず失敗しても、積み重ねた努力と経験を次代へ受け継ぎ伝えていきます。",
   roleChipsAria: "役割",
   staffLabel: "Staff",
   worldTitle: "私たちがやっているスポーツ",
@@ -463,7 +495,7 @@ const ja: UI = {
   clipLabel: "Clip & Motion",
   clipNote: "カティノールがDiscordに投稿したGIF",
   gearLabel: "Gear & Artwork",
-  gearNote: "グローブ、テクスチャ、ユニフォーム",
+  gearNote: "グローブ、インゲーム着用ショット、ユニフォーム",
   tileAriaSuffix: "大きく見る",
   joinTitle: "リングで待っています",
   joinLead:

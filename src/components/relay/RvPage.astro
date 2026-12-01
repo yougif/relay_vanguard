@@ -309,6 +309,21 @@ const alternates = locales.map((loc) => ({
           <p class="rv-sec-lead">{c.teamLead}</p>
         </div>
 
+        <div class="rv-name-mean">
+          <p class="rv-name-mean-label">{c.nameMeaningLabel}</p>
+          <p class="rv-name-mean-lead">{c.nameMeaningLead}</p>
+          <dl class="rv-name-mean-list">
+            <div class="rv-name-mean-item">
+              <dt>Vanguard{c.nameVanguardTerm ? <em>{c.nameVanguardTerm}</em> : null}</dt>
+              <dd>{c.nameVanguardBody}</dd>
+            </div>
+            <div class="rv-name-mean-item">
+              <dt>Relay{c.nameRelayTerm ? <em>{c.nameRelayTerm}</em> : null}</dt>
+              <dd>{c.nameRelayBody}</dd>
+            </div>
+          </dl>
+        </div>
+
         <div class="rv-roster">
           {members.map((member) => (
             <article
@@ -1854,6 +1869,77 @@ const alternates = locales.map((loc) => ({
     font-weight: 700;
   }
 
+  /* ------------------------------------------------------- NAME MEANING */
+  .rv-name-mean {
+    display: grid;
+    gap: 0.9rem;
+    margin-bottom: clamp(1.2rem, 2.6vw, 2rem);
+    padding: clamp(1rem, 2.4vw, 1.7rem);
+    border: 1px solid var(--rv-line);
+    border-radius: 20px;
+    background:
+      linear-gradient(140deg, rgba(255, 47, 61, 0.13), rgba(255, 47, 61, 0) 58%),
+      var(--rv-panel);
+  }
+
+  .rv-name-mean-label {
+    font-family: var(--rv-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--rv-red);
+  }
+
+  .rv-name-mean-lead {
+    max-width: 58ch;
+    font-size: clamp(1rem, 1.5vw, 1.16rem);
+    font-weight: 700;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    word-break: keep-all;
+  }
+
+  .rv-name-mean-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.7rem, 1.6vw, 1.2rem);
+  }
+
+  .rv-name-mean-item {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .rv-name-mean-item dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--rv-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rv-silver);
+  }
+
+  .rv-name-mean-item dt em {
+    font-family: var(--rv-sans);
+    font-style: normal;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--rv-red);
+  }
+
+  .rv-name-mean-item dd {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--rv-dim);
+    word-break: keep-all;
+  }
+
   /* ------------------------------------------------------------- ROSTER */
   .rv-roster {
     display: grid;
@@ -3215,6 +3301,10 @@ const alternates = locales.map((loc) => ({
 
     .rv-lb-stage img {
       max-height: 62vh;
+    }
+
+    .rv-name-mean-list {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
