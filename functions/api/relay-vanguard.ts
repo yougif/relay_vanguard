@@ -24,16 +24,20 @@ function isPracticeDay(weekday: number): boolean {
   return weekday === 6;
 }
 
-function toSession(startMs: number): Session {
+function toSession(startMs: number, now: Date): Session {
   const kstStart = new Date(startMs + KST_OFFSET_MS);
   const kstEnd = new Date(startMs + SESSION_MINUTES * 60 * 1000 + KST_OFFSET_MS);
+  const year = kstStart.getUTCFullYear();
   const month = String(kstStart.getUTCMonth() + 1).padStart(2, "0");
   const day = String(kstStart.getUTCDate()).padStart(2, "0");
+  // 기준 연도와 다른 해의 회차는 연도를 붙인다(예: 2027년 1월 2일 (토)).
+  const refYear = new Date(now.getTime() + KST_OFFSET_MS).getUTCFullYear();
+  const dateLabel = `${kstStart.getUTCMonth() + 1}월 ${kstStart.getUTCDate()}일 (${WEEKDAYS[kstStart.getUTCDay()]})`;
   return {
     startIso: new Date(startMs).toISOString(),
     endIso: new Date(startMs + SESSION_MINUTES * 60 * 1000).toISOString(),
-    dateKey: `${kstStart.getUTCFullYear()}-${month}-${day}`,
-    label: `${kstStart.getUTCMonth() + 1}월 ${kstStart.getUTCDate()}일 (${WEEKDAYS[kstStart.getUTCDay()]})`,
+    dateKey: `${year}-${month}-${day}`,
+    label: year !== refYear ? `${year}년 ${dateLabel}` : dateLabel,
     weekday: WEEKDAYS[kstStart.getUTCDay()]
   };
 }
@@ -50,7 +54,7 @@ function upcomingSessions(now: Date, count = 3): Session[] {
     // KST 15:00 == UTC 06:00 (같은 날짜)
     const startMs = cursor + (SESSION_HOURS - 9) * 60 * 60 * 1000;
     if (startMs + SESSION_MINUTES * 60 * 1000 <= now.getTime()) continue;
-    sessions.push(toSession(startMs));
+    sessions.push(toSession(startMs, now));
   }
 
   return sessions;

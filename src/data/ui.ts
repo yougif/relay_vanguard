@@ -215,7 +215,7 @@ const ko: UI = {
     "공지로 시작해 기록으로 끝납니다. 링 위에서 배운 것이 다음 연습과 다음 클립의 기준이 되도록 다섯 단계를 반복합니다.",
   galleryTitle: "포스터와 링 위의 기록",
   galleryLead:
-    "10월에서 12월로 이어진 포스터 변천, 6월과 10월 연습회 단체 사진, 그리고 팀 글러브와 유니폼까지. 이미지를 누르면 크게 열립니다.",
+    "10월에서 12월로 이어진 포스터 변천, 6월·10월·12월 연습회 단체 사진, 그리고 팀 글러브·유니폼·새 공식 로고까지. 이미지를 누르면 크게 열립니다.",
   posterLabel: "Poster Archive",
   posterNote: "모집 문구와 비주얼이 바뀐 순서대로",
   floorLabel: "Training Floor",
@@ -223,7 +223,7 @@ const ko: UI = {
   clipLabel: "Clip & Motion",
   clipNote: "카티노르님이 Discord에 올린 움짤",
   gearLabel: "Gear & Artwork",
-  gearNote: "글러브, 인게임 착용샷, 유니폼",
+  gearNote: "글러브, 인게임 착용샷, 유니폼, 공식 로고",
   tileAriaSuffix: "크게 보기",
   joinTitle: "링 위에서 기다립니다",
   joinLead:
@@ -359,7 +359,7 @@ const en: UI = {
     "It starts with a notice and ends with a record. Five steps repeat so what you learn on the ring becomes the standard for the next practice and the next clip.",
   galleryTitle: "Posters and the record on the ring",
   galleryLead:
-    "Posters from October into December, group photos from the June and October practices, and the team gloves and uniform. Tap an image to open it.",
+    "Posters from October into December, group photos from the June, October and December practices, and the team gloves, uniform and new official logo. Tap an image to open it.",
   posterLabel: "Poster Archive",
   posterNote: "In the order the copy and visuals changed",
   floorLabel: "Training Floor",
@@ -367,7 +367,7 @@ const en: UI = {
   clipLabel: "Clip & Motion",
   clipNote: "Loops Katinor posted on Discord",
   gearLabel: "Gear & Artwork",
-  gearNote: "Gloves, in-game wearing shots, uniform",
+  gearNote: "Gloves, in-game wearing shots, uniform, official logo",
   tileAriaSuffix: "open larger",
   joinTitle: "We are waiting on the ring",
   joinLead:
@@ -487,7 +487,7 @@ const ja: UI = {
     "告知から始まり記録で終わります。リングで学んだことが次の練習と次のクリップの基準になるよう、5つの段階を繰り返します。",
   galleryTitle: "ポスターとリングの記録",
   galleryLead:
-    "10月から12月へ続くポスターの変遷、6月と10月の練習会の集合写真、チームグローブとユニフォームまで。画像を押すと大きく開きます。",
+    "10月から12月へ続くポスターの変遷、6月・10月・12月の練習会の集合写真、チームグローブ・ユニフォーム・新しい公式ロゴまで。画像を押すと大きく開きます。",
   posterLabel: "Poster Archive",
   posterNote: "募集の文言とビジュアルが変わった順に",
   floorLabel: "Training Floor",
@@ -495,7 +495,7 @@ const ja: UI = {
   clipLabel: "Clip & Motion",
   clipNote: "カティノールがDiscordに投稿したGIF",
   gearLabel: "Gear & Artwork",
-  gearNote: "グローブ、インゲーム着用ショット、ユニフォーム",
+  gearNote: "グローブ、インゲーム着用ショット、ユニフォーム、公式ロゴ",
   tileAriaSuffix: "大きく見る",
   joinTitle: "リングで待っています",
   joinLead:

@@ -124,6 +124,11 @@ export const images = {
   practice: media("practice-20260602.webp"),
   practice1031: media("practice-20261031.webp"),
   practice1019: media("practice-20261019.webp"),
+  practice1226a: media("practice-20261226-group1.webp"),
+  practice1226b: media("practice-20261226-group2.webp"),
+  practice1226c: media("practice-20261226-glove.webp"),
+  practice1226d: media("practice-20261226-seated.webp"),
+  logo2026: media("logo-2026-12-06.webp"),
   character: media("character.webp"),
   wordmark: media("relay-vanguard-wordmark.webp"),
   og: media("og-relay-vanguard.jpg")
@@ -190,19 +195,36 @@ const MONTHS_EN = [
   "Dec"
 ];
 
-/** KST 기준 날짜 표기. */
-export function formatSessionLabel(date: Date, locale: Locale): Pick<Session, "dateKey" | "label" | "weekday"> {
+/** KST 기준 날짜 표기. 기준 시각과 해가 다르면 앞에 연도를 붙인다(예: 2027년 1월 2일 (토)). */
+export function formatSessionLabel(
+  date: Date,
+  locale: Locale,
+  reference: Date = new Date()
+): Pick<Session, "dateKey" | "label" | "weekday"> {
   const kst = new Date(date.getTime() + KST_OFFSET_MS);
+  const refKst = new Date(reference.getTime() + KST_OFFSET_MS);
   const weekdayNames = WEEKDAYS[locale] ?? WEEKDAYS.ko;
+  const year = kst.getUTCFullYear();
   const month = String(kst.getUTCMonth() + 1).padStart(2, "0");
   const day = String(kst.getUTCDate()).padStart(2, "0");
   const wd = weekdayNames[kst.getUTCDay()];
   const m = kst.getUTCMonth() + 1;
   const d = kst.getUTCDate();
+  const crossYear = year !== refKst.getUTCFullYear();
   const label =
-    locale === "en" ? `${MONTHS_EN[m - 1]} ${d} (${wd})` : locale === "ja" ? `${m}月${d}日 (${wd})` : `${m}월 ${d}일 (${wd})`;
+    locale === "en"
+      ? crossYear
+        ? `${MONTHS_EN[m - 1]} ${d}, ${year} (${wd})`
+        : `${MONTHS_EN[m - 1]} ${d} (${wd})`
+      : locale === "ja"
+        ? crossYear
+          ? `${year}年${m}月${d}日 (${wd})`
+          : `${m}月${d}日 (${wd})`
+        : crossYear
+          ? `${year}년 ${m}월 ${d}일 (${wd})`
+          : `${m}월 ${d}일 (${wd})`;
   return {
-    dateKey: `${kst.getUTCFullYear()}-${month}-${day}`,
+    dateKey: `${year}-${month}-${day}`,
     label,
     weekday: wd
   };
@@ -213,7 +235,8 @@ export function upcomingSessions(locale: Locale, from: Date = new Date(), count 
   const sessions: Session[] = [];
   const day = new Date(from.getTime() + KST_OFFSET_MS);
   day.setUTCHours(0, 0, 0, 0);
-  for (let i = -1; i < count + 8 && sessions.length < count; i += 1) {
+  // 매주 토요일 1회라 다음 회차 3개를 찾으려면 최소 3주 이상 날짜를 넘겨야 한다.
+  for (let i = -1; i < count * 7 + 8 && sessions.length < count; i += 1) {
     const cursor = new Date(day.getTime() + i * 24 * 60 * 60 * 1000);
     const weekday = cursor.getUTCDay();
     if (!isPracticeDay(weekday)) continue;
@@ -221,7 +244,7 @@ export function upcomingSessions(locale: Locale, from: Date = new Date(), count 
     const start = new Date(cursor.getTime() + (SESSION_HOURS - 9) * 60 * 60 * 1000);
     const end = new Date(start.getTime() + SESSION_MINUTES * 60 * 1000);
     if (end.getTime() <= from.getTime()) continue;
-    sessions.push({ startIso: start.toISOString(), ...formatSessionLabel(start, locale) });
+    sessions.push({ startIso: start.toISOString(), ...formatSessionLabel(start, locale, from) });
   }
   return sessions;
 }
@@ -682,9 +705,9 @@ export const posters: GalleryItem[] = [
     title: { ko: "토요일 15시 정기 연습 공지", en: "Saturday 15:00 practice notice", ja: "土曜15時の定期練習告知" },
     meta: { ko: "2026.12.24", en: "2026.12.24", ja: "2026.12.24" },
     caption: {
-      ko: "새 RV 불꽃 로고와 5대 플랫폼 공식 로고(SOOP·치지직·씨미·디스코드·YouTube)로 다시 만든 세로형 포스터. 정기 연습은 매주 토요일 15:00 (KST)입니다.",
-      en: "The vertical poster rebuilt with the new RV flame logo and the official logos of five platforms (SOOP, CHZZK, ci.me, Discord, YouTube). Regular practice is every Saturday at 15:00 KST.",
-      ja: "新しいRV炎ロゴと5プラットフォームの公式ロゴ（SOOP・CHZZK・ci.me・Discord・YouTube）で作り直した縦型ポスター。定期練習は毎週土曜15:00（KST）です。"
+      ko: "새 RV 불꽃 로고와 5대 플랫폼 공식 로고(YouTube·치지직·SOOP·씨미·Twitch)로 다시 만든 세로형 포스터. 정기 연습은 매주 토요일 15:00 (KST)입니다.",
+      en: "The vertical poster rebuilt with the new RV flame logo and the official logos of five platforms (YouTube, CHZZK, SOOP, CIME, Twitch). Regular practice is every Saturday at 15:00 KST.",
+      ja: "新しいRV炎ロゴと5プラットフォームの公式ロゴ（YouTube・CHZZK・SOOP・CIME・Twitch）で作り直した縦型ポスター。定期練習は毎週土曜15:00（KST）です。"
     },
     kind: "poster",
     span: true
@@ -700,9 +723,9 @@ export const posters: GalleryItem[] = [
     title: { ko: "팀원 모집 공지", en: "Recruitment notice", ja: "メンバー募集告知" },
     meta: { ko: "2026.11.07", en: "2026.11.07", ja: "2026.11.07" },
     caption: {
-      ko: "정기 연습 시간과 방송 노출 동의, 문의 경로를 한 장에 담은 11월 공지 포스터. 2026-11-05 공지로 연습 일정은 1월 초까지 토요일 21시로 바뀌었습니다.",
-      en: "The November notice poster collecting practice times, consent to being on stream and where to ask, in one sheet. The 2026-11-05 notice moved practice to Saturdays at 21:00 until early January.",
-      ja: "定期練習の時間、配信への映り込みの同意、問い合わせ先を1枚にまとめた11月の告知ポスター。2026-11-05の告知で、練習は1月初旬まで土曜21時になりました。"
+      ko: "정기 연습 시간과 방송 노출 동의, 문의 경로를 한 장에 담은 11월 공지 포스터. 2026-11-05 공지로 연습 일정은 1월 초까지 토요일 21시로 바뀌었습니다(이후 12.24 공지로 매주 토 15:00 변경).",
+      en: "The November notice poster collecting practice times, consent to being on stream and where to ask, in one sheet. The 2026-11-05 notice moved practice to Saturdays at 21:00 until early January (changed to Saturdays 15:00 by the 12.24 notice).",
+      ja: "定期練習の時間、配信への映り込みの同意、問い合わせ先を1枚にまとめた11月の告知ポスター。2026-11-05の告知で、練習は1月初旬まで土曜21時になりました（12.24の告知で毎週土曜15:00に変更）。"
     },
     kind: "poster",
     span: true
@@ -761,6 +784,75 @@ export const posters: GalleryItem[] = [
 ];
 
 export const fieldShots: GalleryItem[] = [
+  {
+    id: "field-practice-1226-a",
+    src: images.practice1226a,
+    alt: {
+      ko: "12월 26일 정기 연습회를 마치고 링 위에 모인 참가자들의 단체 사진",
+      en: "Group photo of participants gathered on the ring after the 26 December regular practice",
+      ja: "12月26日の定期練習会を終えてリングに集まった参加者の集合写真"
+    },
+    title: { ko: "12월 26일 정기 연습회 단체 ①", en: "Dec 26 practice group ①", ja: "12月26日の練習会 集合①" },
+    meta: { ko: "2026.12.26", en: "2026.12.26", ja: "2026.12.26" },
+    caption: {
+      ko: "토요일 정기 연습회를 마치고 링 위에 모인 참가자들. 스파링과 피드백, 단체 사진까지 함께한 하루였습니다. @relay_vanguard X에 12월 27일 게시한 사진입니다.",
+      en: "Participants gathered on the ring after Saturday's regular practice — a day of sparring, feedback and group photos. Posted on @relay_vanguard X on 27 December.",
+      ja: "土曜の定期練習会を終えてリングに集まった参加者たち。スパーリングとフィードバック、集合写真まで一緒に過ごした一日でした。@relay_vanguard Xに12月27日投稿の写真です。"
+    },
+    kind: "field",
+    span: true
+  },
+  {
+    id: "field-practice-1226-b",
+    src: images.practice1226b,
+    alt: {
+      ko: "12월 26일 정기 연습회 단체 사진 두 번째 컷 — 앞줄 참가자가 양손으로 브이를 한 포즈",
+      en: "Second group photo from the 26 December regular practice, with a front-row participant making double peace signs",
+      ja: "12月26日の定期練習会の集合写真2枚目 — 前列の参加者が両手でピースをしたポーズ"
+    },
+    title: { ko: "12월 26일 정기 연습회 단체 ②", en: "Dec 26 practice group ②", ja: "12月26日の練習会 集合②" },
+    meta: { ko: "2026.12.26", en: "2026.12.26", ja: "2026.12.26" },
+    caption: {
+      ko: "같은 날 이어진 두 번째 단체 컷. 앞줄 참가자가 양손으로 브이를 한 포즈입니다.",
+      en: "The second group shot from the same day, with a front-row participant making double peace signs.",
+      ja: "同じ日の2枚目の集合カット。前列の参加者が両手でピースをしたポーズです。"
+    },
+    kind: "field"
+  },
+  {
+    id: "field-practice-1226-glove",
+    src: images.practice1226c,
+    alt: {
+      ko: "샌드백 앞에서 글러브를 낀 채 스파링을 기다리는 참가자",
+      en: "A participant wearing gloves waiting to spar beside the punching bags",
+      ja: "サンドバッグの前でグローブを着けてスパーリングを待つ参加者"
+    },
+    title: { ko: "스파링 준비", en: "Ready to spar", ja: "スパーリング準備" },
+    meta: { ko: "2026.12.26", en: "2026.12.26", ja: "2026.12.26" },
+    caption: {
+      ko: "샌드백 옆에서 글러브를 끼고 스파링을 기다리는 한 컷. 12월 26일 연습회 사진입니다.",
+      en: "A moment beside the punching bags, gloves on and waiting to spar. From the 26 December practice.",
+      ja: "サンドバッグの横でグローブを着け、スパーリングを待つワンカット。12月26日の練習会の写真です。"
+    },
+    kind: "field"
+  },
+  {
+    id: "field-practice-1226-seated",
+    src: images.practice1226d,
+    alt: {
+      ko: "12월 26일 연습회에서 링 옆에 앉아 있는 참가자",
+      en: "A participant seated beside the ring at the 26 December practice",
+      ja: "12月26日の練習会でリングの横に座っている参加者"
+    },
+    title: { ko: "링 옆에서 한 컷", en: "A seat by the ring", ja: "リング脇でワンカット" },
+    meta: { ko: "2026.12.26", en: "2026.12.26", ja: "2026.12.26" },
+    caption: {
+      ko: "연습회 중 링 옆에 앉아 잠시 쉬는 순간. 12월 26일 연습회 사진입니다.",
+      en: "A short break beside the ring during practice, from the 26 December session.",
+      ja: "練習会の合間にリングの横で一休みする瞬間。12月26日の練習会の写真です。"
+    },
+    kind: "field"
+  },
   {
     id: "field-practice",
     src: images.practice,
@@ -906,6 +998,24 @@ export const motionShots: GalleryItem[] = [
 
 export const gearShots: GalleryItem[] = [
   {
+    id: "gear-logo-1206",
+    src: images.logo2026,
+    alt: {
+      ko: "Relay Vanguard 2026년 12월 6일 확정 신형 공식 RV 불꽃 로고",
+      en: "Relay Vanguard's new official RV flame logo, confirmed on 6 December 2026",
+      ja: "Relay Vanguard 2026年12月6日確定の新しい公式RV炎ロゴ"
+    },
+    title: { ko: "신형 공식 RV 불꽃 로고", en: "New official RV flame logo", ja: "新公式 RV 炎ロゴ" },
+    meta: { ko: "2026.12.06 · 공식 로고", en: "2026.12.06 · official logo", ja: "2026.12.06・公式ロゴ" },
+    caption: {
+      ko: "2026년 12월 6일 확정한 신형 공식 로고. 올림픽 성화(Relay)와 선봉 창끝(Vanguard) 모양 안에 R·V 이니셜을 결합하고 아치형 RELAY VANGUARD 워드마크로 통일했습니다. 같은 날 대회용 글러브 디자인 v2도 확정했습니다.",
+      en: "The new official logo confirmed on 6 December 2026: the R·V initials set inside an Olympic torch (Relay) and vanguard spearhead (Vanguard) shape, unified with the arched RELAY VANGUARD wordmark. The tournament glove design v2 was confirmed the same day.",
+      ja: "2026年12月6日に確定した新しい公式ロゴ。オリンピックの聖火（Relay）と先鋒の穂先（Vanguard）の形の中にR・Vのイニシャルを組み合わせ、アーチ型のRELAY VANGUARDワードマークに統一しました。同じ日に大会用グローブデザインv2も確定しています。"
+    },
+    kind: "gear",
+    span: true
+  },
+  {
     id: "gear-glove",
     src: images.glove,
     alt: {
@@ -988,6 +1098,78 @@ export const videos: Video[] = [
     thumb: media("yt-train-recover.webp"),
     kind: "Shorts",
     date: "2026.06.02"
+  },
+  {
+    id: "cZ6hrw6kKjA",
+    title: {
+      ko: "예선 3위에서 우승까지 | RBC 3rd 홍당무 원정대",
+      en: "From 3rd in the qualifiers to champion | RBC 3rd Hongdangmu Expedition",
+      ja: "予選3位から優勝まで｜RBC 3rd ホンダンム遠征隊"
+    },
+    note: {
+      ko: "RBC 3rd 합본 · 예선 → 4강 → 결승",
+      en: "RBC 3rd full highlight · qualifier → semifinal → final",
+      ja: "RBC 3rd まとめハイライト・予選→準決勝→決勝"
+    },
+    thumb: media("yt-rbc3-long.webp"),
+    kind: "영상",
+    date: "2026.12.21"
+  },
+  {
+    id: "Ziw6_sMxKs8",
+    title: { ko: "RBC 3rd 결승전", en: "RBC 3rd final", ja: "RBC 3rd 決勝戦" },
+    note: {
+      ko: "결승 마지막 공방과 최종 판정",
+      en: "The final exchanges and the last call",
+      ja: "決勝最後の攻防と最終判定"
+    },
+    thumb: media("yt-rbc3-final.webp"),
+    kind: "Shorts",
+    date: "2026.12.21"
+  },
+  {
+    id: "p0Jt6b8iynI",
+    title: { ko: "RBC 3rd 우승 인터뷰", en: "RBC 3rd champion interview", ja: "RBC 3rd 優勝インタビュー" },
+    note: {
+      ko: "한국 대회에 참가한 이유",
+      en: "Why we entered the Korean tournament",
+      ja: "韓国の大会に出場した理由"
+    },
+    thumb: media("yt-rbc3-interview.webp"),
+    kind: "Shorts",
+    date: "2026.12.21"
+  },
+  {
+    id: "yF_YwcE91ug",
+    title: {
+      ko: "RBC 3rd 4강전 공방 하이라이트",
+      en: "RBC 3rd semifinal exchange highlights",
+      ja: "RBC 3rd 準決勝 攻防ハイライト"
+    },
+    note: {
+      ko: "유 기 프 vs 오그림 · 4강 공방",
+      en: "Round highlights from the semifinal",
+      ja: "準決勝の攻防をまとめて"
+    },
+    thumb: media("yt-rbc3-semi.webp"),
+    kind: "Shorts",
+    date: "2026.12.21"
+  },
+  {
+    id: "z76LHXLCxws",
+    title: {
+      ko: "RBC 3rd 예선전 공방 하이라이트",
+      en: "RBC 3rd qualifier exchange highlights",
+      ja: "RBC 3rd 予選 攻防ハイライト"
+    },
+    note: {
+      ko: "유 기 프 vs 돗챠 · 예선 공방",
+      en: "Round highlights from the qualifier",
+      ja: "予選の攻防をまとめて"
+    },
+    thumb: media("yt-rbc3-qualifier.webp"),
+    kind: "Shorts",
+    date: "2026.12.21"
   },
   {
     id: "i94nBGJY5sM",
@@ -1079,16 +1261,58 @@ export const videos: Video[] = [
 
 export const notices: { date: Tri; title: Tri; body: Tri; href: string }[] = [
   {
-    date: { ko: "2026.12.24", en: "2026.12.24", ja: "2026.12.24" },
+    date: { ko: "2026.12.26", en: "2026.12.26", ja: "2026.12.26" },
     title: {
-      ko: "정기 연습 매주 토요일 15:00 변경",
-      en: "Regular practice moves to Saturdays at 15:00",
-      ja: "定期練習が毎週土曜15:00に変更"
+      ko: "12/26 정기 연습회 후기 사진 공개",
+      en: "Dec 26 practice recap photos",
+      ja: "12/26 定期練習の振り返り写真を公開"
     },
     body: {
-      ko: "정기 연습이 매주 토요일 15:00 – 17:00 (KST)로 바뀌었습니다. 새 로고와 5대 플랫폼 공식 로고를 넣은 세로형 포스터도 포스터 아카이브에 새로 올렸습니다.",
-      en: "Regular practice now runs every Saturday, 15:00 – 17:00 KST. The new vertical poster with the new logo and five platform marks is up at the front of the poster archive.",
-      ja: "定期練習が毎週土曜 15:00 – 17:00（KST）に変わりました。新しいロゴと5プラットフォームの公式ロゴを入れた縦型ポスターも、ポスターアーカイブの先頭に追加しました。"
+      ko: "토요일 정기 연습회를 마치고 스파링·피드백·단체 사진까지 함께한 하루를 @relay_vanguard X에 사진 4장으로 정리했습니다. 다음 정기 연습은 2027년 1월 2일 (토) 15:00 (KST)입니다.",
+      en: "Saturday's regular practice — sparring, feedback and group photos — is up as four photos on @relay_vanguard X. The next regular practice is Saturday 2 January 2027, 15:00 KST.",
+      ja: "土曜の定期練習会の模様を、スパーリング・フィードバック・集合写真の4枚の写真で@relay_vanguard Xにまとめました。次の定期練習は2027年1月2日（土）15:00（KST）です。"
+    },
+    href: "https://x.com/relay_vanguard/status/2137055809129660821"
+  },
+  {
+    date: { ko: "2026.12.24", en: "2026.12.24", ja: "2026.12.24" },
+    title: {
+      ko: "정기 연습 매주 토요일 15:00 변경 · 새 포스터 공개",
+      en: "Practice moves to Saturdays 15:00 · new poster",
+      ja: "定期練習が毎週土曜15:00に変更・新ポスター公開"
+    },
+    body: {
+      ko: "정기 연습이 매주 토요일 15:00 – 17:00 (KST)로 바뀌었습니다. 5대 플랫폼 동시송출(YouTube · 치지직 · SOOP · 씨미 · Twitch) 로고와 VRChat 유 기 프 (조인) 안내를 넣은 새 세로형 포스터를 포스터 아카이브 맨 앞에 올렸습니다.",
+      en: "Regular practice now runs every Saturday, 15:00 – 17:00 KST. The new vertical poster — with the five simulcast platforms (YouTube, CHZZK, SOOP, CIME, Twitch) and VRChat 유 기 프 (조인) — is at the front of the poster archive.",
+      ja: "定期練習が毎週土曜 15:00 – 17:00（KST）に変わりました。5プラットフォーム同時配信（YouTube・CHZZK・SOOP・CIME・Twitch）のロゴと「VRChat 유 기 프 (조인)」の案内を入れた新しい縦型ポスターを、ポスターアーカイブの先頭に追加しました。"
+    },
+    href: "https://x.com/relay_vanguard/status/2136047772310872543"
+  },
+  {
+    date: { ko: "2026.12.20", en: "2026.12.20", ja: "2026.12.20" },
+    title: {
+      ko: "RBC 3rd: 2 vs 2 Tag Match 우승",
+      en: "RBC 3rd: 2 vs 2 Tag Match champions",
+      ja: "RBC 3rd: 2 vs 2 タッグマッチ優勝"
+    },
+    body: {
+      ko: "4팀 홍당무 원정대(유 기 프 · 스티나)가 결승에서 총점 165.5 대 143.6으로 우승했습니다. 예선 3위로 올라와 4강과 결승을 모두 잡았습니다. 하이라이트 롱폼과 쇼츠 4편을 공개했습니다.",
+      en: "Team 4 Hongdangmu Expedition (유 기 프 · Stina) won the final 165.5 to 143.6, coming up from third in the qualifiers to take both the semifinal and the final. The longform highlight and four shorts are out now.",
+      ja: "4チーム「ホンダンム遠征隊」（유 기 프・スティナ）が決勝で合計165.5対143.6で優勝しました。予選3位から勝ち上がり、準決勝と決勝を制しました。まとめハイライトの長編とショート4本を公開しました。"
+    },
+    href: "https://www.youtube.com/watch?v=cZ6hrw6kKjA"
+  },
+  {
+    date: { ko: "2026.12.06", en: "2026.12.06", ja: "2026.12.06" },
+    title: {
+      ko: "신형 공식 RV 불꽃 로고 · 대회용 글러브 디자인 v2 확정",
+      en: "New official RV flame logo · tournament glove design v2",
+      ja: "新公式RV炎ロゴ・大会用グローブデザインv2確定"
+    },
+    body: {
+      ko: "올림픽 성화(Relay)와 선봉 창끝(Vanguard) 모양 안에 R·V 이니셜을 결합한 신형 공식 심볼 로고를 확정했습니다. 같은 날 대회용 글러브 디자인 v2도 확정했고, Gear & Artwork에 새 로고를 올렸습니다.",
+      en: "We finalized the new official symbol logo, combining the Olympic torch (Relay) and vanguard spearhead (Vanguard) shapes around the R·V initials. The tournament glove design v2 was confirmed the same day, and the new logo is up in Gear & Artwork.",
+      ja: "オリンピックの聖火（Relay）と先鋒の穂先（Vanguard）の形の中にR・Vのイニシャルを組み合わせた新しい公式シンボルロゴを確定しました。同じ日に大会用グローブデザインv2も確定し、新しいロゴをGear & Artworkに追加しました。"
     },
     href: links.relayX
   },
@@ -1124,11 +1348,11 @@ export const notices: { date: Tri; title: Tri; body: Tri; href: string }[] = [
   },
   {
     date: { ko: "2026.11.05", en: "2026.11.05", ja: "2026.11.05" },
-    title: { ko: "연습회 일정 변경", en: "Practice schedule change", ja: "練習会スケジュール変更" },
+    title: { ko: "연습회 일정 변경 (변경 전)", en: "Practice schedule change (previous schedule)", ja: "練習会スケジュール変更（変更前）" },
     body: {
-      ko: "1월 초까지 정기 연습을 토요일 21:00로 집중 운영합니다. 이후 월·토 병행으로 돌아갑니다.",
-      en: "Regular practice focuses on Saturday 21:00 until early January, then returns to Monday and Saturday.",
-      ja: "1月初旬まで定期練習を土曜21:00に集中して運営します。その後は月・土の並行に戻ります。"
+      ko: "1월 초까지 정기 연습을 토요일 21:00로 집중 운영합니다. 이후 월·토 병행으로 돌아갑니다. — 변경 전 일정입니다. 12.24 공지로 매주 토요일 15:00 – 17:00 (KST)로 바뀌었습니다.",
+      en: "Regular practice focuses on Saturday 21:00 until early January, then returns to Monday and Saturday. — Previous schedule; the 12.24 notice moved it to every Saturday, 15:00 – 17:00 KST.",
+      ja: "1月初旬まで定期練習を土曜21:00に集中して運営します。その後は月・土の並行に戻ります。— 変更前の予定です。12.24の告知で毎週土曜 15:00 – 17:00（KST）に変わりました。"
     },
     href: links.relayX
   },

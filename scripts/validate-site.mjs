@@ -12,6 +12,16 @@ const REQUIRED = [
   "assets/media/relay-vanguard/hero-ring.webp",
   "assets/media/relay-vanguard/emblem.webp",
   "assets/media/relay-vanguard/poster-2026-12-24-sat15.webp",
+  "assets/media/relay-vanguard/practice-20261226-group1.webp",
+  "assets/media/relay-vanguard/practice-20261226-group2.webp",
+  "assets/media/relay-vanguard/practice-20261226-glove.webp",
+  "assets/media/relay-vanguard/practice-20261226-seated.webp",
+  "assets/media/relay-vanguard/logo-2026-12-06.webp",
+  "assets/media/relay-vanguard/yt-rbc3-long.webp",
+  "assets/media/relay-vanguard/yt-rbc3-final.webp",
+  "assets/media/relay-vanguard/yt-rbc3-interview.webp",
+  "assets/media/relay-vanguard/yt-rbc3-semi.webp",
+  "assets/media/relay-vanguard/yt-rbc3-qualifier.webp",
   "favicon.png"
 ];
 
@@ -28,7 +38,12 @@ if (existsSync(join(dist, "index.html"))) {
     ["staff strip", /rv-staff-people|rv-staff-list/],
     ["saturday 15:00 schedule", /매주 토 15:00 \(KST\)/],
     ["session window", /15:00 – 17:00/],
-    ["latest poster", /poster-2026-12-24-sat15\.webp/]
+    ["latest poster", /poster-2026-12-24-sat15\.webp/],
+    ["dec 26 practice photos", /practice-20261226-group1\.webp/],
+    ["new official logo", /logo-2026-12-06\.webp/],
+    ["RBC 3rd longform highlight", /cZ6hrw6kKjA/],
+    ["RBC 3rd shorts", /Ziw6_sMxKs8[\s\S]*p0Jt6b8iynI[\s\S]*yF_YwcE91ug[\s\S]*z76LHXLCxws/],
+    ["RBC 3rd notice", /RBC 3rd: 2 vs 2 Tag Match/]
   ];
   for (const [label, pattern] of expectations) {
     if (!pattern.test(html)) problems.push(`index.html is missing ${label}`);

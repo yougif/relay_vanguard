@@ -3548,13 +3548,18 @@ const alternates = locales.map((loc) => ({
     }
 
     function formatLabel(kstDate: Date): string {
+      const y = kstDate.getUTCFullYear();
       const m = kstDate.getUTCMonth() + 1;
       const d = kstDate.getUTCDate();
       const wd = weekdayNames[kstDate.getUTCDay()];
       const lang = document.documentElement.lang || "ko";
-      if (lang.startsWith("en")) return `${MONTHS_EN_LOCAL[m - 1]} ${d} (${wd})`;
-      if (lang.startsWith("ja")) return `${m}月${d}日 (${wd})`;
-      return `${m}월 ${d}일 (${wd})`;
+      // 기준 연도와 다른 해의 회차는 연도를 붙인다(예: 2027년 1월 2일 (토)).
+      const crossYear = y !== new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCFullYear();
+      if (lang.startsWith("en")) {
+        return crossYear ? `${MONTHS_EN_LOCAL[m - 1]} ${d}, ${y} (${wd})` : `${MONTHS_EN_LOCAL[m - 1]} ${d} (${wd})`;
+      }
+      if (lang.startsWith("ja")) return crossYear ? `${y}年${m}月${d}日 (${wd})` : `${m}月${d}日 (${wd})`;
+      return crossYear ? `${y}년 ${m}월 ${d}일 (${wd})` : `${m}월 ${d}일 (${wd})`;
     }
 
     const MONTHS_EN_LOCAL = [
