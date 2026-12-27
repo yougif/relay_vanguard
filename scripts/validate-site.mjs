@@ -11,6 +11,7 @@ const REQUIRED = [
   "assets/media/relay-vanguard/relay-vanguard-wordmark.webp",
   "assets/media/relay-vanguard/hero-ring.webp",
   "assets/media/relay-vanguard/emblem.webp",
+  "assets/media/relay-vanguard/poster-2026-12-24-sat15.webp",
   "favicon.png"
 ];
 
@@ -24,7 +25,10 @@ if (existsSync(join(dist, "index.html"))) {
     ["wordmark image", /relay-vanguard-wordmark\.webp/],
     ["hero heading", /class="rv-hero-title"/],
     ["roster", /rv-member/],
-    ["staff strip", /rv-staff-people|rv-staff-list/]
+    ["staff strip", /rv-staff-people|rv-staff-list/],
+    ["saturday 15:00 schedule", /매주 토 15:00 \(KST\)/],
+    ["session window", /15:00 – 17:00/],
+    ["latest poster", /poster-2026-12-24-sat15\.webp/]
   ];
   for (const [label, pattern] of expectations) {
     if (!pattern.test(html)) problems.push(`index.html is missing ${label}`);

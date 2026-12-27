@@ -62,25 +62,25 @@ export const site = {
     ja: "VRCボクシング配信チーム"
   },
   description: {
-    ko: "Relay Vanguard는 VRChat 복싱(VRC Boxing)을 방송 가능한 오픈 스튜디오처럼 운영하는 한국어 팀입니다. 정기 연습은 1월 초까지 매주 토요일 21:00 Group+ 인스턴스에서 열립니다.",
-    en: "Relay Vanguard is a Korean VRC Boxing team that runs like a broadcast-ready open studio. Regular practice runs every Saturday at 21:00 KST in a Group+ instance until early January.",
-    ja: "Relay Vanguardは、VRChatボクシング(VRC Boxing)を配信可能なオープンスタジオのように運営する韓国語チームです。定期練習は1月初旬まで毎週土曜21:00(KST)、Group+インスタンスで開催します。"
+    ko: "Relay Vanguard는 VRChat 복싱(VRC Boxing)을 방송 가능한 오픈 스튜디오처럼 운영하는 한국어 팀입니다. 정기 연습은 매주 토요일 15:00 (KST) Group+ 인스턴스에서 열립니다.",
+    en: "Relay Vanguard is a Korean VRC Boxing team that runs like a broadcast-ready open studio. Regular practice runs every Saturday at 15:00 KST in a Group+ instance.",
+    ja: "Relay Vanguardは、VRChatボクシング(VRC Boxing)を配信可能なオープンスタジオのように運営する韓国語チームです。定期練習は毎週土曜15:00(KST)、Group+インスタンスで開催します。"
   },
   groupCode: "RLYVG.8352",
   scheduleText: {
-    ko: "매주 토 21:00 (KST)",
-    en: "Every Sat 21:00 (KST)",
-    ja: "毎週土曜 21:00 (KST)"
+    ko: "매주 토 15:00 (KST)",
+    en: "Every Sat 15:00 (KST)",
+    ja: "毎週土曜 15:00 (KST)"
   },
   scheduleNote: {
-    ko: "1월 초까지 토요일 집중 운영",
-    en: "Saturdays only until early January",
-    ja: "1月初旬までは土曜のみ"
+    ko: "매주 토요일 15:00 – 17:00 (2시간)",
+    en: "Every Saturday, 15:00 – 17:00 (2 hours)",
+    ja: "毎週土曜 15:00 – 17:00（2時間）"
   },
-  scheduleAfter: {
-    ko: "2027년 1월부터 월·토 21:00 병행 예정",
-    en: "From January 2027: Monday and Saturday at 21:00",
-    ja: "2027年1月からは月・土21:00を並行予定"
+  joinScheduleLine: {
+    ko: "정기 연습은 매주 토요일 15:00 – 17:00 (KST) · 2시간 · 방송 노출 동의 필수",
+    en: "Regular practice every Saturday, 15:00 – 17:00 KST · 2 hours · broadcast consent required",
+    ja: "定期練習は毎週土曜 15:00 – 17:00（KST）・2時間・配信への映り込みの同意が必要"
   },
   officialSince: {
     ko: "2026.05.11 VRC BOXING 공식팀",
@@ -132,42 +132,31 @@ export const images = {
 /* ---------------------------------------------------------------- 일정 */
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const SESSION_HOURS = 21;
+const SESSION_HOURS = 15;
 const SESSION_MINUTES = 120;
 
 /**
- * 2026-11-05 공지 이후 일정 운영 방식.
- * 1월 초까지는 토요일 21:00만, 그 뒤로는 월·토 21:00 병행.
+ * 2026-12-20 공지 이후 일정 운영 방식.
+ * 정기 연습은 매주 토요일 15:00 (KST) 2시간.
  */
 export const scheduleRule = {
-  saturdayOnlyUntil: "2027-01-04T00:00:00+09:00",
-  saturdayOnlyLabel: {
-    ko: "매주 토 21:00",
-    en: "Every Sat 21:00",
-    ja: "毎週土曜 21:00"
+  weekday: 6,
+  time: "15:00",
+  durationMinutes: SESSION_MINUTES,
+  label: {
+    ko: "매주 토 15:00",
+    en: "Every Sat 15:00",
+    ja: "毎週土曜 15:00"
   },
-  saturdayOnlyNote: {
-    ko: "1월 초까지 토요일 집중 운영",
-    en: "Saturdays only until early January",
-    ja: "1月初旬までは土曜のみ"
-  },
-  afterLabel: {
-    ko: "매주 월·토 21:00",
-    en: "Every Mon & Sat 21:00",
-    ja: "毎週月・土 21:00"
-  },
-  afterNote: {
-    ko: "2027년 1월부터 월·토 병행 예정",
-    en: "Monday and Saturday from January 2027",
-    ja: "2027年1月から月・土を並行予定"
+  note: {
+    ko: "매주 토요일 15:00 – 17:00 (2시간)",
+    en: "Every Saturday, 15:00 – 17:00 (2 hours)",
+    ja: "毎週土曜 15:00 – 17:00（2時間）"
   }
 };
 
-const SATURDAY_ONLY_CUTOVER_MS = Date.parse(scheduleRule.saturdayOnlyUntil);
-
-export function isPracticeDay(utcWeekday: number, dayMs: number): boolean {
-  if (dayMs < SATURDAY_ONLY_CUTOVER_MS) return utcWeekday === 6;
-  return utcWeekday === 1 || utcWeekday === 6;
+export function isPracticeDay(utcWeekday: number): boolean {
+  return utcWeekday === scheduleRule.weekday;
 }
 
 export type Session = {
@@ -219,7 +208,7 @@ export function formatSessionLabel(date: Date, locale: Locale): Pick<Session, "d
   };
 }
 
-/** KST 기준 정기 연습 다음 회차를 계산한다(1월 초까지 토요일, 이후 월·토). */
+/** KST 기준 정기 연습 다음 회차를 계산한다(매주 토요일 15:00). */
 export function upcomingSessions(locale: Locale, from: Date = new Date(), count = 3): Session[] {
   const sessions: Session[] = [];
   const day = new Date(from.getTime() + KST_OFFSET_MS);
@@ -227,8 +216,8 @@ export function upcomingSessions(locale: Locale, from: Date = new Date(), count 
   for (let i = -1; i < count + 8 && sessions.length < count; i += 1) {
     const cursor = new Date(day.getTime() + i * 24 * 60 * 60 * 1000);
     const weekday = cursor.getUTCDay();
-    if (!isPracticeDay(weekday, cursor.getTime())) continue;
-    // KST 21:00 = UTC 12:00 (같은 날짜)
+    if (!isPracticeDay(weekday)) continue;
+    // KST 15:00 = UTC 06:00 (같은 날짜)
     const start = new Date(cursor.getTime() + (SESSION_HOURS - 9) * 60 * 60 * 1000);
     const end = new Date(start.getTime() + SESSION_MINUTES * 60 * 1000);
     if (end.getTime() <= from.getTime()) continue;
@@ -488,7 +477,7 @@ export const languageGuides: LanguageGuide[] = [
     body:
       "누구나 쉽게 시작하고 오래 즐기는 VR 복싱 문화를 만듭니다. 실력의 우열보다 꾸준함과 스포츠맨십을 중요하게 여기고, 시행착오와 작은 깨달음을 함께 나누는 오픈 스튜디오를 지향합니다.",
     points: [
-      "정기 연습은 1월 초까지 매주 토요일 21:00, VRChat Group+ 인스턴스에서 열립니다.",
+      "정기 연습은 매주 토요일 15:00 (KST), VRChat Group+ 인스턴스에서 열립니다.",
       "방송·녹화·클립 공개에 동의하면 누구나 참여할 수 있습니다.",
       "가입 문의와 최종 승인은 Discord yougif로 받습니다."
     ],
@@ -503,7 +492,7 @@ export const languageGuides: LanguageGuide[] = [
     body:
       "A broadcast-friendly open studio for VRC Boxing. We value consistency and sportsmanship over raw skill, and we grow together through trial and error — the small realizations matter as much as the wins.",
     points: [
-      "Regular practice runs every Saturday at 21:00 KST in a Group+ instance until early January.",
+      "Regular practice runs every Saturday at 15:00 KST in a Group+ instance.",
       "Anyone may join as long as you agree to being streamed, recorded and clipped.",
       "Membership questions and final approval go through Discord yougif."
     ],
@@ -518,7 +507,7 @@ export const languageGuides: LanguageGuide[] = [
     body:
       "誰もが気軽に始められ、長く楽しめるVRボクシング文化を目指します。実力より継続とスポーツマンシップを重視し、試行錯誤と小さな気づきを分かち合いながら一緒に成長するオープンスタジオです。",
     points: [
-      "定期練習は1月初旬まで毎週土曜の21時（KST）、VRChatのGroup+インスタンスで開催します。",
+      "定期練習は毎週土曜の15時（KST）、VRChatのGroup+インスタンスで開催します。",
       "配信・録画・クリップ公開に同意いただければ、どなたでも参加できます。",
       "参加のご相談と最終承認はDiscord yougifまでお願いします。"
     ],
@@ -682,6 +671,24 @@ export type GalleryItem = {
 };
 
 export const posters: GalleryItem[] = [
+  {
+    id: "poster-1224",
+    src: media("poster-2026-12-24-sat15.webp"),
+    alt: {
+      ko: "Relay Vanguard 2026년 12월 24일 정기 연습 공지 포스터 — 매주 토요일 15시",
+      en: "Relay Vanguard notice poster for 24 December 2026 — regular practice every Saturday at 15:00",
+      ja: "Relay Vanguard 2026年12月24日の定期練習告知ポスター — 毎週土曜15時"
+    },
+    title: { ko: "토요일 15시 정기 연습 공지", en: "Saturday 15:00 practice notice", ja: "土曜15時の定期練習告知" },
+    meta: { ko: "2026.12.24", en: "2026.12.24", ja: "2026.12.24" },
+    caption: {
+      ko: "새 RV 불꽃 로고와 5대 플랫폼 공식 로고(SOOP·치지직·씨미·디스코드·YouTube)로 다시 만든 세로형 포스터. 정기 연습은 매주 토요일 15:00 (KST)입니다.",
+      en: "The vertical poster rebuilt with the new RV flame logo and the official logos of five platforms (SOOP, CHZZK, ci.me, Discord, YouTube). Regular practice is every Saturday at 15:00 KST.",
+      ja: "新しいRV炎ロゴと5プラットフォームの公式ロゴ（SOOP・CHZZK・ci.me・Discord・YouTube）で作り直した縦型ポスター。定期練習は毎週土曜15:00（KST）です。"
+    },
+    kind: "poster",
+    span: true
+  },
   {
     id: "poster-1112",
     src: media("poster-2026-11-07-notice.webp"),
@@ -1072,12 +1079,26 @@ export const videos: Video[] = [
 
 export const notices: { date: Tri; title: Tri; body: Tri; href: string }[] = [
   {
+    date: { ko: "2026.12.24", en: "2026.12.24", ja: "2026.12.24" },
+    title: {
+      ko: "정기 연습 매주 토요일 15:00 변경",
+      en: "Regular practice moves to Saturdays at 15:00",
+      ja: "定期練習が毎週土曜15:00に変更"
+    },
+    body: {
+      ko: "정기 연습이 매주 토요일 15:00 – 17:00 (KST)로 바뀌었습니다. 새 로고와 5대 플랫폼 공식 로고를 넣은 세로형 포스터도 포스터 아카이브에 새로 올렸습니다.",
+      en: "Regular practice now runs every Saturday, 15:00 – 17:00 KST. The new vertical poster with the new logo and five platform marks is up at the front of the poster archive.",
+      ja: "定期練習が毎週土曜 15:00 – 17:00（KST）に変わりました。新しいロゴと5プラットフォームの公式ロゴを入れた縦型ポスターも、ポスターアーカイブの先頭に追加しました。"
+    },
+    href: links.relayX
+  },
+  {
     date: { ko: "2026.11.30", en: "2026.11.30", ja: "2026.11.30" },
     title: { ko: "공식 페이지 오픈", en: "Official page open", ja: "公式ページ公開" },
     body: {
-      ko: "relay-vanguard.pages.dev로 팀 페이지를 열었습니다. 로스터, 훈련 방식, 하이라이트 클립, 정기 연습 일정을 한곳에서 봅니다. 정기 연습은 매주 토요일 21:00 (KST).",
-      en: "The team page is open at relay-vanguard.pages.dev, gathering the roster, how we train, highlight clips and the practice schedule. Regular practice is every Saturday at 21:00 KST.",
-      ja: "relay-vanguard.pages.dev でチームページを公開しました。ロスター、練習方法、ハイライトクリップ、定期練習の予定を一か所で見られます。定期練習は毎週土曜21:00（KST）。"
+      ko: "relay-vanguard.pages.dev로 팀 페이지를 열었습니다. 로스터, 훈련 방식, 하이라이트 클립, 정기 연습 일정을 한곳에서 봅니다.",
+      en: "The team page is open at relay-vanguard.pages.dev, gathering the roster, how we train, highlight clips and the practice schedule.",
+      ja: "relay-vanguard.pages.dev でチームページを公開しました。ロスター、練習方法、ハイライトクリップ、定期練習の予定を一か所で見られます。"
     },
     href: "https://relay-vanguard.pages.dev/"
   },

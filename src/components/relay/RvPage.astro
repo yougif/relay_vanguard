@@ -120,7 +120,7 @@ const alternates = locales.map((loc) => ({
             <span class="rv-dot" aria-hidden="true"></span>
             {c.nextPractice}
             <strong data-next-date>{nextSession?.label}</strong>
-            <span>21:00 KST</span>
+            <span>15:00 KST</span>
             <em data-next-count>D-</em>
           </p>
         </div>
@@ -204,7 +204,7 @@ const alternates = locales.map((loc) => ({
               </div>
               <h3 id="rv-next-title" data-next-date>{nextSession?.label}</h3>
               <p class="rv-next-time">
-                21:00 – 23:00 <span>KST</span> · <strong data-next-count>D-</strong>
+                15:00 – 17:00 <span>KST</span> · <strong data-next-count>D-</strong>
               </p>
               <p class="rv-next-note">{c.nextNote}</p>
               <div class="rv-next-foot">
@@ -649,7 +649,7 @@ const alternates = locales.map((loc) => ({
           <div class="rv-join-body">
             <p class="rv-eyebrow">{c.joinEyebrow}</p>
             <h3>{c.joinHeadline}</h3>
-            <p class="rv-join-schedule">{t(site.scheduleNote)} · {t(site.scheduleAfter)}</p>
+            <p class="rv-join-schedule">{t(site.joinScheduleLine)}</p>
             <div class="rv-join-actions">
               <a class="rv-btn rv-btn--primary" href={links.group} target="_blank" rel="noopener">
                 {c.groupJoinCta}
@@ -3528,15 +3528,13 @@ const alternates = locales.map((loc) => ({
       const KST = 9 * 60 * 60 * 1000;
       const day = new Date(now.getTime() + KST);
       day.setUTCHours(0, 0, 0, 0);
-      // 2026-11-05 공지: 1월 초까지 토요일만, 이후 월·토 병행
-      const saturdayOnlyCutover = Date.parse("2027-01-04T00:00:00+09:00");
+      // 2026-12-20 공지: 정기 연습은 매주 토요일 15:00 (KST) 2시간
       for (let i = 0; i < 28; i += 1) {
         const cursor = new Date(day.getTime() + i * 86400000);
         const weekday = cursor.getUTCDay();
-        const practiceDay =
-          cursor.getTime() < saturdayOnlyCutover ? weekday === 6 : weekday === 1 || weekday === 6;
-        if (!practiceDay) continue;
-        const start = new Date(cursor.getTime() + 12 * 3600000);
+        if (weekday !== 6) continue;
+        // KST 15:00 = UTC 06:00 (같은 날짜)
+        const start = new Date(cursor.getTime() + 6 * 3600000);
         const end = new Date(start.getTime() + 2 * 3600000);
         if (end.getTime() <= now.getTime()) continue;
         const kstDate = new Date(start.getTime() + KST);

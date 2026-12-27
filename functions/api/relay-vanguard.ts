@@ -15,15 +15,13 @@ type Session = {
 };
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const SESSION_HOURS = 21;
+const SESSION_HOURS = 15;
 const SESSION_MINUTES = 120;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
-// 2026-11-05 공지: 1월 초까지 토요일 21:00만 운영, 이후 월·토 병행
-const SATURDAY_ONLY_CUTOVER_MS = Date.parse("2027-01-04T00:00:00+09:00");
-
-function isPracticeDay(weekday: number, dayMs: number): boolean {
-  return dayMs < SATURDAY_ONLY_CUTOVER_MS ? weekday === 6 : weekday === 1 || weekday === 6;
+// 2026-12-20 공지: 정기 연습은 매주 토요일 15:00 (KST) 2시간
+function isPracticeDay(weekday: number): boolean {
+  return weekday === 6;
 }
 
 function toSession(startMs: number): Session {
@@ -48,8 +46,8 @@ function upcomingSessions(now: Date, count = 3): Session[] {
   for (let i = 0; i < 28 && sessions.length < count; i += 1) {
     const cursor = dayStart.getTime() + i * 24 * 60 * 60 * 1000;
     const weekday = new Date(cursor).getUTCDay();
-    if (!isPracticeDay(weekday, cursor)) continue;
-    // KST 21:00 == UTC 12:00 (같은 날짜)
+    if (!isPracticeDay(weekday)) continue;
+    // KST 15:00 == UTC 06:00 (같은 날짜)
     const startMs = cursor + (SESSION_HOURS - 9) * 60 * 60 * 1000;
     if (startMs + SESSION_MINUTES * 60 * 1000 <= now.getTime()) continue;
     sessions.push(toSession(startMs));
@@ -69,8 +67,8 @@ export const onRequestGet: PagesFunction = async () => {
       groupCode: "RLYVG.8352",
       timezone: "Asia/Seoul",
       schedule: {
-        weekdays: now.getTime() < SATURDAY_ONLY_CUTOVER_MS ? ["토"] : ["월", "토"],
-        time: "21:00",
+        weekdays: ["토"],
+        time: "15:00",
         durationMinutes: SESSION_MINUTES,
         instance: "VRChat Group+"
       },
