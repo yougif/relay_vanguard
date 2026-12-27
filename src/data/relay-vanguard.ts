@@ -1084,7 +1084,7 @@ export type Video = {
 
 /**
  * 공식 채널(@RelayVanguard)과 팀원 채널에서 확인한 하이라이트. 썸네일은 로컬에 저장해 둔다.
- * 첫 항목이 YouTube 패널의 기본 재생 화면이 되므로 훈련 클립을 맨 앞에 둔다.
+ * 대표 영상과 스토리 순서는 RvPage에서 지정하며, 목록 원본은 그대로 보존한다.
  */
 export const videos: Video[] = [
   {

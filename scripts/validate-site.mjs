@@ -42,9 +42,12 @@ if (existsSync(join(dist, "index.html"))) {
     ["dec 26 practice photos", /practice-20261226-group1\.webp/],
     ["new official logo", /logo-2026-12-06\.webp/],
     ["RBC 3rd longform highlight", /cZ6hrw6kKjA/],
-    ["RBC 3rd shorts", /Ziw6_sMxKs8[\s\S]*p0Jt6b8iynI[\s\S]*yF_YwcE91ug[\s\S]*z76LHXLCxws/],
+    ["RBC 3rd story order", /z76LHXLCxws[\s\S]*yF_YwcE91ug[\s\S]*Ziw6_sMxKs8[\s\S]*p0Jt6b8iynI/],
     ["RBC 3rd notice", /RBC 3rd: 2 vs 2 Tag Match/]
   ];
+  const videoIds = [...html.matchAll(/(?:data-yt-video|data-video-id)="([^"]+)"/g)].map(match => match[1]);
+  if (videoIds[0] !== "cZ6hrw6kKjA") problems.push("RBC champion summary not featured");
+  if (videoIds.length !== new Set(videoIds).size || videoIds.length < 13) problems.push("duplicate or missing highlight video IDs");
   for (const [label, pattern] of expectations) {
     if (!pattern.test(html)) problems.push(`index.html is missing ${label}`);
   }

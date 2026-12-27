@@ -34,6 +34,26 @@ import { ui } from "../../data/ui";
 const { locale = "ko" } = Astro.props as { locale: Locale };
 
 const c = ui[locale];
+const videoCategories = ["all", "competition", "training", "sparring"] as const;
+const videoLabels = {
+  ko: { all: "전체", competition: "대회", training: "훈련", sparring: "스파링", more: "영상 더보기", less: "접기" },
+  en: { all: "All", competition: "Competition", training: "Training", sparring: "Sparring", more: "Show more", less: "Show less" },
+  ja: { all: "すべて", competition: "大会", training: "練習", sparring: "スパーリング", more: "もっと見る", less: "閉じる" }
+}[locale];
+const featuredVideo = videos.find(video => video.id === "cZ6hrw6kKjA") ?? videos[0];
+const uniqueVideos = [...new Map(videos.map(video => [video.id, video])).values()];
+const storyIds = ["z76LHXLCxws", "yF_YwcE91ug", "Ziw6_sMxKs8", "p0Jt6b8iynI"];
+const storyLabels = {
+  ko: ["01 예선", "02 4강", "03 결승", "04 우승 인터뷰"],
+  en: ["01 Qualifiers", "02 Semifinals", "03 Final", "04 Interview"],
+  ja: ["01 予選", "02 準決勝", "03 決勝", "04 優勝インタビュー"]
+}[locale];
+const featuredHeading = { ko: "RBC 3rd 우승 스토리", en: "RBC 3rd Championship Story", ja: "RBC 3rd 優勝ストーリー" }[locale];
+const highlightHeading = { ko: "예선에서 우승까지, 그리고 링 위의 일상", en: "From qualifiers to victory, and everyday life in the ring", ja: "予選から優勝まで、そしてリングの日常" }[locale];
+const priorityIds = [...storyIds, "4ZHtmbQDv18", "pOpGdTYHBC0"];
+const rank = (id: string) => priorityIds.includes(id) ? priorityIds.indexOf(id) : priorityIds.length;
+const libraryVideos = uniqueVideos.filter(video => video.id !== featuredVideo.id).sort((a,b) => rank(a.id) - rank(b.id));
+const categoryOf = (id: string) => ["cZ6hrw6kKjA", "Ziw6_sMxKs8", "p0Jt6b8iynI", "yF_YwcE91ug", "z76LHXLCxws"].includes(id) ? "competition" : ["CIi_WXxH3A4", "pOpGdTYHBC0", "3QXPWZkjcqk"].includes(id) ? "sparring" : "training";
 const t = (value: Tri) => pickText(value, locale);
 
 const base = import.meta.env.BASE_URL.endsWith("/")
@@ -222,7 +242,7 @@ const alternates = locales.map((loc) => ({
             <article class="rv-panel rv-yt" data-yt aria-labelledby="rv-yt-title">
               <div class="rv-yt-head">
                 <p class="rv-eyebrow">YouTube</p>
-                <h3 id="rv-yt-title">{c.youtubeTitle}</h3>
+                <h3 id="rv-yt-title">{featuredHeading}</h3>
                 <a class="rv-mini-btn" href={links.relayYoutube} target="_blank" rel="noopener">@RelayVanguard</a>
               </div>
 
@@ -231,50 +251,42 @@ const alternates = locales.map((loc) => ({
                   class="rv-yt-facade"
                   type="button"
                   data-yt-facade
-                  data-yt-video={videos[0].id}
-                  aria-label={`${t(videos[0].title)} ${c.tileAriaSuffix}`}
+                  data-yt-video={featuredVideo.id}
+                  aria-label={`${t(featuredVideo.title)} ${c.tileAriaSuffix}`}
                 >
-                  <img src={videos[0].thumb} alt="" width="960" height="540" loading="lazy" />
+                  <img src={featuredVideo.thumb} alt="" width="960" height="540" loading="lazy" />
                   <span class="rv-yt-veil" aria-hidden="true"></span>
                   <span class="rv-yt-play" aria-hidden="true"></span>
                   <span class="rv-yt-caption">
-                    <strong>{t(videos[0].title)}</strong>
-                    <em>{t(videos[0].note)}</em>
+                    <strong>{t(featuredVideo.title)}</strong>
+                    <em>{t(featuredVideo.note)}</em>
                   </span>
                 </button>
                 <p class="rv-yt-fallback" data-yt-fallback hidden>
                   {c.ytFallback}
-                  <a href={links.relayYoutube} target="_blank" rel="noopener">{c.ytFallbackLink}</a>
+                  <a href={`https://www.youtube.com/watch?v=${featuredVideo.id}`} target="_blank" rel="noopener">{c.ytFallbackLink}</a>
                 </p>
               </div>
 
-              <div class="rv-yt-chips" role="group" aria-label={c.ytChipsAria}>
-                {videos.map((video, index) => (
-                  <button
-                    type="button"
-                    class="rv-yt-chip"
-                    data-yt-video={video.id}
-                    aria-pressed={index === 0 ? "true" : "false"}
-                  >
-                    <strong>{t(video.title)}</strong>
-                    <span>{t(video.note)}</span>
-                  </button>
-                ))}
-              </div>
             </article>
           </div>
         </div>
         <div class="rv-highlights">
           <div class="rv-gallery-label">
             <span>{c.highlightsLabel}</span>
-            <p>{c.highlightsSub}</p>
+            <p>{highlightHeading}</p>
+          </div>
+          <div class="rv-hl-filters" role="group" aria-label={c.ytChipsAria}>
+            {videoCategories.map((category) => <button class="rv-mini-btn" type="button" data-hl-filter={category} aria-pressed={category === "all" ? "true" : "false"}>{videoLabels[category]}</button>)}
           </div>
           <div class="rv-hl-grid">
-            {videos.map((video) => (
+            {libraryVideos.map((video, index) => (
               <button
                 class="rv-hl-card"
                 type="button"
                 data-video-id={video.id}
+                data-hl-category={categoryOf(video.id)}
+                hidden={index >= 6}
                 data-video-title={t(video.title)}
                 data-video-kind={video.kind === "영상" ? c.videoKindLabel : "Shorts"}
                 aria-label={`${t(video.title)} ${c.tileAriaSuffix}`}
@@ -282,7 +294,7 @@ const alternates = locales.map((loc) => ({
                 <span class="rv-hl-media">
                   <img src={video.thumb} alt={`${t(video.title)} — ${c.tileAriaSuffix}`} width="960" height="540" loading="lazy" />
                   <span class="rv-hl-play" aria-hidden="true"></span>
-                  <span class="rv-hl-tag">{video.kind === "영상" ? c.videoKindLabel : "Shorts"}</span>
+                  <span class="rv-hl-tag">{storyIds.includes(video.id) ? storyLabels[storyIds.indexOf(video.id)] : video.kind === "영상" ? c.videoKindLabel : "Shorts"}</span>
                 </span>
                 <span class="rv-hl-foot">
                   <strong>{t(video.title)}</strong>
@@ -291,6 +303,7 @@ const alternates = locales.map((loc) => ({
               </button>
             ))}
           </div>
+          <div class="rv-hl-more"><button class="rv-mini-btn" type="button" data-hl-more data-more-label={videoLabels.more} data-less-label={videoLabels.less} aria-expanded="false">{videoLabels.more}</button></div>
           <p class="rv-hl-note">
             {c.highlightsNote}
             <a href={links.relayYoutube} target="_blank" rel="noopener">{c.highlightsNoteLink}</a>
@@ -1639,47 +1652,14 @@ const alternates = locales.map((loc) => ({
     font-weight: 700;
   }
 
-  .rv-yt-chips {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .rv-yt-chip {
-    display: grid;
-    gap: 0.15rem;
-    padding: 0.6rem 0.7rem;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.025);
-    text-align: left;
-    transition: border-color 0.18s ease, background 0.18s ease;
-  }
-
-  .rv-yt-chip strong {
-    font-size: 0.8rem;
-    line-height: 1.35;
-  }
-
-  .rv-yt-chip span {
-    font-size: 0.68rem;
-    color: var(--rv-dim);
-    line-height: 1.4;
-  }
-
-  .rv-yt-chip:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .rv-yt-chip[aria-pressed="true"] {
-    border-color: rgba(255, 47, 61, 0.6);
-    background: rgba(255, 47, 61, 0.12);
-  }
-
   /* ------------------------------------------------------------- HIGHLIGHTS */
   .rv-highlights {
     margin-top: clamp(1.6rem, 4vw, 2.6rem);
   }
+
+  .rv-hl-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .rv-hl-filters [aria-pressed="true"] { border-color: var(--rv-red); background: rgba(255, 47, 61, 0.12); }
+  .rv-hl-more { display: flex; justify-content: center; margin-top: 1rem; }
 
   .rv-hl-grid {
     display: grid;
@@ -1850,6 +1830,8 @@ const alternates = locales.map((loc) => ({
     overflow: hidden;
     background: #000;
   }
+
+  .rv-video-stage--short { aspect-ratio: 9 / 16; width: min(100%, 38vh); width: min(100%, 38dvh); margin-inline: auto; }
 
   .rv-video-stage iframe {
     position: absolute;
@@ -3240,10 +3222,6 @@ const alternates = locales.map((loc) => ({
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .rv-yt-chips {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .rv-channels {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -3692,17 +3670,18 @@ const alternates = locales.map((loc) => ({
     const ytStage = $<HTMLElement>("[data-yt-stage]");
     const ytFallback = $<HTMLElement>("[data-yt-fallback]");
     let ytFrame: HTMLIFrameElement | null = null;
+    const ytFacade = $<HTMLElement>("[data-yt-facade]");
 
     function mountVideo(id: string) {
       if (!ytStage) return;
       if (ytFallback) ytFallback.hidden = true;
       if (ytFrame) {
-        ytFrame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+        ytFrame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
         return;
       }
-      const facade = $("[data-yt-facade]", ytStage);
+      const facade = ytFacade;
       const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
       frame.title = strings.shareTitle;
       frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       frame.allowFullscreen = true;
@@ -3714,7 +3693,7 @@ const alternates = locales.map((loc) => ({
       ytStage.appendChild(frame);
       ytFrame = frame;
       window.setTimeout(() => {
-        if (ytFallback && frame.dataset.loaded !== "1") ytFallback.hidden = false;
+        if (ytFallback && ytFrame === frame && frame.dataset.loaded !== "1") ytFallback.hidden = false;
       }, 6000);
     }
 
@@ -3723,16 +3702,36 @@ const alternates = locales.map((loc) => ({
       if (id) mountVideo(id);
     });
 
-    $$<HTMLButtonElement>(".rv-yt-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const id = chip.dataset.ytVideo;
-        if (!id) return;
-        $$(".rv-yt-chip").forEach((other) =>
-          other.setAttribute("aria-pressed", String(other === chip))
-        );
-        mountVideo(id);
+    /* One card per video, filter in place and reveal older clips on demand. */
+    const highlightCards = $$<HTMLButtonElement>("[data-hl-category]");
+    const highlightFilters = $$<HTMLButtonElement>("[data-hl-filter]");
+    const highlightMore = $<HTMLButtonElement>("[data-hl-more]");
+    let highlightCategory = "all";
+    let highlightsExpanded = false;
+    function refreshHighlights() {
+      let matched = 0;
+      highlightCards.forEach(card => {
+        const show = highlightCategory === "all" || card.dataset.hlCategory === highlightCategory;
+        card.hidden = !show || (!highlightsExpanded && matched >= 6);
+        if (show) matched++;
       });
+      if (highlightMore) {
+        highlightMore.hidden = matched <= 6;
+        highlightMore.textContent = highlightsExpanded ? highlightMore.dataset.lessLabel! : highlightMore.dataset.moreLabel!;
+        highlightMore.setAttribute("aria-expanded", String(highlightsExpanded));
+      }
+    }
+    highlightFilters.forEach(button => button.addEventListener("click", () => {
+      highlightCategory = button.dataset.hlFilter ?? "all";
+      highlightsExpanded = false;
+      highlightFilters.forEach(filter => filter.setAttribute("aria-pressed", String(filter === button)));
+      refreshHighlights();
+    }));
+    highlightMore?.addEventListener("click", () => {
+      highlightsExpanded = !highlightsExpanded;
+      refreshHighlights();
     });
+    refreshHighlights();
 
     /* ---------------------------------------------------------- X embed */
     const xCard = $<HTMLElement>(".rv-xcard");
@@ -3896,15 +3895,22 @@ const alternates = locales.map((loc) => ({
 
     function openVideo(id: string, title: string, kind: string) {
       if (!videoModal || !videoStage) return;
+      if (ytFrame && ytStage && ytFacade) {
+        ytFrame.remove(); ytFrame = null; ytStage.prepend(ytFacade);
+        if (ytFallback) ytFallback.hidden = true;
+      }
       videoReturnFocus = document.activeElement as HTMLElement | null;
       videoStage.innerHTML = "";
       const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
       frame.title = title;
       frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       frame.allowFullscreen = true;
       frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
       videoStage.appendChild(frame);
+      videoStage.classList.toggle("rv-video-stage--short", kind === "Shorts");
+      const watchLink = videoModal.querySelector<HTMLAnchorElement>(".rv-video-note a");
+      if (watchLink) watchLink.href = `https://www.youtube.com/watch?v=${id}`;
       if (videoLabel) videoLabel.textContent = title;
       if (videoKindEl) videoKindEl.textContent = kind || strings.videoKindLabel;
       videoModal.hidden = false;
